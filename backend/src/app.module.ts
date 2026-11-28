@@ -7,7 +7,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { AuthModule } from "./auth/auth.module.js";
 import { ConfigModule } from "@nestjs/config";
 import { HotelsModule } from "./hotels/hotels.module.js";
-import { RoomTypeModule } from './room-type/room-type.module.js';
+import { RoomTypesModule } from "./room-types/room-types.module.js";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -32,7 +32,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     AuthModule,
     HotelsModule,
-    RoomTypeModule,
+    RoomTypesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

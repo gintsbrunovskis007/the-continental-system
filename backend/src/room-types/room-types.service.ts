@@ -55,7 +55,17 @@ export class RoomTypesService {
     return savedRoomType;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} roomType`;
+  async delete(id: number) {
+    const roomType = await this.roomTypeRepository.findOne({ where: { id } });
+
+    if (!roomType) {
+      throw new NotFoundException(`RoomType with ID ${id} not found`);
+    }
+
+    await this.roomTypeRepository.remove(roomType);
+
+    return {
+      message: `RoomType with ID ${id} successfully deleted`,
+    };
   }
 }

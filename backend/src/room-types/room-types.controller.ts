@@ -48,8 +48,10 @@ export class RoomTypesController {
     return this.roomTypesService.update(id, updateRoomTypeDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.roomTypesService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.roomTypesService.delete(id);
   }
 }

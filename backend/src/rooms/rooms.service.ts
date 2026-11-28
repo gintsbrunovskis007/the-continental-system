@@ -101,7 +101,17 @@ export class RoomsService {
     return savedRoom;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} room`;
+  async delete(id: number) {
+    const room = await this.roomRepository.findOne({ where: { id } });
+
+    if (!room) {
+      throw new NotFoundException(`Room with ID ${id} not found`);
+    }
+
+    await this.roomRepository.remove(room);
+
+    return {
+      message: `Room with ID ${id} successfully deleted`,
+    };
   }
 }

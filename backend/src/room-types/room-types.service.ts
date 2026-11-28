@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { CreateRoomTypeDto } from "./dto/create-room-type.dto.js";
@@ -32,8 +32,27 @@ export class RoomTypesService {
     return `This action returns a #${id} roomType`;
   }
 
-  update(id: number, updateRoomTypeDto: UpdateRoomTypeDto) {
-    return `This action updates a #${id} roomType`;
+  async update(id: number, updateRoomTypeDto: UpdateRoomTypeDto) {
+    const roomType = await this.roomTypeRepository.findOne({ where: { id } });
+
+    if (!roomType) {
+      throw new NotFoundException(`RoomType with ID ${id} not found`);
+    }
+
+    if (updateRoomTypeDto.name !== undefined) {
+      roomType.name = updateRoomTypeDto.name;
+    }
+
+    if (updateRoomTypeDto.maxOccupancy !== undefined) {
+      roomType.max_occupancy = updateRoomTypeDto.maxOccupancy;
+    }
+    if (updateRoomTypeDto.basePrice !== undefined) {
+      roomType.base_price = updateRoomTypeDto.basePrice;
+    }
+
+    const savedRoomType = await this.roomTypeRepository.save(roomType);
+
+    return savedRoomType;
   }
 
   remove(id: number) {

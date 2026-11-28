@@ -38,12 +38,14 @@ export class RoomTypesController {
     return this.roomTypesService.findOne(+id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updateRoomTypeDto: UpdateRoomTypeDto,
   ) {
-    return this.roomTypesService.update(+id, updateRoomTypeDto);
+    return this.roomTypesService.update(id, updateRoomTypeDto);
   }
 
   @Delete(":id")

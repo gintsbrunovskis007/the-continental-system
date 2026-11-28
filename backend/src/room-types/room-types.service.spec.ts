@@ -1,18 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { RoomTypeService } from './room-type.service.js';
+import { Test, TestingModule } from "@nestjs/testing";
+import { RoomTypesService } from "./room-types.service.js";
 
-describe('RoomTypeService', () => {
-  let service: RoomTypeService;
+describe("RoomTypesService", () => {
+  let service: RoomTypesService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [RoomTypeService],
     }).compile();
 
-    service = module.get<RoomTypeService>(RoomTypeService);
+    service = module.get<RoomTypesService>(RoomTypesService);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

@@ -22,12 +22,18 @@ export class RoomAmenitysService {
     return savedRoomAmenity;
   }
 
-  findAll() {
-    return `This action returns all roomAmenitys`;
+  async findAll() {
+    return this.roomAmenityRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} roomAmenity`;
+  async findOne(id: number) {
+    const roomAmenity = await this.roomAmenityRepository.findOneBy({ id: id });
+
+    if (!roomAmenity) {
+      throw new NotFoundException(`RoomAmenity with ID ${id} not found`);
+    }
+
+    return roomAmenity;
   }
 
   async update(id: number, updateRoomAmenityDto: UpdateRoomAmenityDto) {

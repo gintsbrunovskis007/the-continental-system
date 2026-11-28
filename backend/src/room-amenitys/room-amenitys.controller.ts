@@ -28,11 +28,13 @@ export class RoomAmenitysController {
     return this.roomAmenitysService.create(createRoomAmenityDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.roomAmenitysService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.roomAmenitysService.findOne(+id);

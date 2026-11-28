@@ -28,11 +28,13 @@ export class RoomViewsController {
     return this.roomViewsService.create(createRoomViewDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.roomViewsService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.roomViewsService.findOne(+id);

@@ -22,12 +22,18 @@ export class RoomViewsService {
     return savedRoomView;
   }
 
-  findAll() {
-    return `This action returns all roomViews`;
+  async findAll() {
+    return this.roomViewRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} roomView`;
+  async findOne(id: number) {
+    const roomView = await this.roomViewRepository.findOneBy({ id: id });
+
+    if (!roomView) {
+      throw new NotFoundException(`RoomView with ID ${id} not found`);
+    }
+
+    return roomView;
   }
 
   async update(id: number, updateRoomViewDto: UpdateRoomViewDto) {

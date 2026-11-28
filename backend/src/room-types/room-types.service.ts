@@ -24,12 +24,18 @@ export class RoomTypesService {
     return savedRoomType;
   }
 
-  findAll() {
-    return `This action returns all roomType`;
+  async findAll() {
+    return this.roomTypeRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} roomType`;
+  async findOne(id: number) {
+    const roomType = await this.roomTypeRepository.findOneBy({ id: id });
+
+    if (!roomType) {
+      throw new NotFoundException(`RoomType with ID ${id} not found`);
+    }
+
+    return roomType;
   }
 
   async update(id: number, updateRoomTypeDto: UpdateRoomTypeDto) {

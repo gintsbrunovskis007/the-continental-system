@@ -5,7 +5,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { RoomView } from "./entities/room-view.entity.js";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([])],
+  imports: [TypeOrmModule.forFeature([RoomView])],
   controllers: [RoomViewsController],
   providers: [RoomViewsService],
 })

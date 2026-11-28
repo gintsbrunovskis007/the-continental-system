@@ -1,12 +1,27 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { RoomViewsService } from './room-views.service.js';
-import { CreateRoomViewDto } from './dto/create-room-view.dto.js';
-import { UpdateRoomViewDto } from './dto/update-room-view.dto.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from "@nestjs/common";
+import { RoomViewsService } from "./room-views.service.js";
+import { CreateRoomViewDto } from "./dto/create-room-view.dto.js";
+import { UpdateRoomViewDto } from "./dto/update-room-view.dto.js";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
+import { RolesGuard } from "../auth/guards/roles.guard.js";
+import { Roles } from "../auth/decorators/roles.decorator.js";
+import { Role } from "../auth/enums/role.enum.js";
 
-@Controller('room-views')
+@Controller("room-views")
 export class RoomViewsController {
   constructor(private readonly roomViewsService: RoomViewsService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Post()
   create(@Body() createRoomViewDto: CreateRoomViewDto) {
     return this.roomViewsService.create(createRoomViewDto);
@@ -17,18 +32,21 @@ export class RoomViewsController {
     return this.roomViewsService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Get(":id")
+  findOne(@Param("id") id: string) {
     return this.roomViewsService.findOne(+id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateRoomViewDto: UpdateRoomViewDto) {
+  @Patch(":id")
+  update(
+    @Param("id") id: string,
+    @Body() updateRoomViewDto: UpdateRoomViewDto,
+  ) {
     return this.roomViewsService.update(+id, updateRoomViewDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
+  @Delete(":id")
+  remove(@Param("id") id: string) {
     return this.roomViewsService.remove(+id);
   }
 }

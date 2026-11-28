@@ -13,7 +13,7 @@ export class RoomAmenitysService {
   ) {}
 
   async create(createRoomAmenityDto: CreateRoomAmenityDto) {
-    const roomAmenity = await this.roomAmenityRepository.create({
+    const roomAmenity = this.roomAmenityRepository.create({
       name: createRoomAmenityDto.name,
     });
 

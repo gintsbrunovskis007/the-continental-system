@@ -1,11 +1,25 @@
-import { Injectable } from '@nestjs/common';
-import { CreateRoomViewDto } from './dto/create-room-view.dto.js';
-import { UpdateRoomViewDto } from './dto/update-room-view.dto.js';
+import { Injectable } from "@nestjs/common";
+import { CreateRoomViewDto } from "./dto/create-room-view.dto.js";
+import { UpdateRoomViewDto } from "./dto/update-room-view.dto.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { RoomView } from "./entities/room-view.entity.js";
 
 @Injectable()
 export class RoomViewsService {
-  create(createRoomViewDto: CreateRoomViewDto) {
-    return 'This action adds a new roomView';
+  constructor(
+    @InjectRepository(RoomView)
+    private readonly roomViewRepository: Repository<RoomView>,
+  ) {}
+
+  async create(createRoomViewDto: CreateRoomViewDto) {
+    const roomView = this.roomViewRepository.create({
+      name: createRoomViewDto.name,
+    });
+
+    const savedRoomView = await this.roomViewRepository.save(roomView);
+
+    return savedRoomView;
   }
 
   findAll() {

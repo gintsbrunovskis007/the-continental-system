@@ -48,7 +48,19 @@ export class RoomAmenitysService {
     return savedRoomAmenity;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} roomAmenity`;
+  async delete(id: number) {
+    const roomAmenity = await this.roomAmenityRepository.findOne({
+      where: { id },
+    });
+
+    if (!roomAmenity) {
+      throw new NotFoundException(`RoomAmenity with ID ${id} not found`);
+    }
+
+    await this.roomAmenityRepository.remove(roomAmenity);
+
+    return {
+      message: `RoomAmenity with ID ${id} successfully deleted`,
+    };
   }
 }

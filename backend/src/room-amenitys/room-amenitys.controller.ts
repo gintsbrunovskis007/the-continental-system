@@ -48,8 +48,10 @@ export class RoomAmenitysController {
     return this.roomAmenitysService.update(id, updateRoomAmenityDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.roomAmenitysService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.roomAmenitysService.delete(id);
   }
 }

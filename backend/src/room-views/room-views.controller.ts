@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  ParseIntPipe,
 } from "@nestjs/common";
 import { RoomViewsService } from "./room-views.service.js";
 import { CreateRoomViewDto } from "./dto/create-room-view.dto.js";
@@ -37,12 +38,14 @@ export class RoomViewsController {
     return this.roomViewsService.findOne(+id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updateRoomViewDto: UpdateRoomViewDto,
   ) {
-    return this.roomViewsService.update(+id, updateRoomViewDto);
+    return this.roomViewsService.update(id, updateRoomViewDto);
   }
 
   @Delete(":id")

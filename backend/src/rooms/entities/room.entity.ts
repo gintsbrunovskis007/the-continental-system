@@ -1,0 +1,35 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  ManyToMany,
+  JoinColumn,
+} from "typeorm";
+import { Hotel } from "../../hotels/entities/hotel.entity.js";
+import { RoomType } from "../../room-types/entities/room-type.entity.js";
+import { RoomView } from "../../room-views/entities/room-view.entity.js";
+import type { Relation } from "typeorm";
+
+@Entity("rooms")
+export class Room {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  number: number;
+
+  @Column({ type: "decimal", precision: 10, scale: 2 })
+  price_adjustment: number;
+
+  @Column({ default: true })
+  is_available: boolean;
+
+  @ManyToOne(() => Hotel, (hotel) => hotel.rooms)
+  @JoinColumn({ name: "hotel_id" })
+  hotel: Relation<Hotel>;
+
+  @ManyToOne(() => RoomType, (roomType) => roomType.rooms)
+  @JoinColumn({ name: "room_type_id" })
+  roomType: Relation<RoomType>;
+}

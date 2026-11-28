@@ -1,5 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
 import { Role } from "../../auth/enums/role.enum.js";
+import { Room } from "../../rooms/entities/room.entity.js";
+import type { Relation } from "typeorm";
 
 @Entity("hotels")
 export class Hotel {
@@ -23,4 +25,7 @@ export class Hotel {
 
   @Column({ type: "varchar", length: 100, unique: true })
   phone_number: string;
+
+  @OneToMany(() => Room, (room) => room.hotel)
+  rooms: Relation<Room[]>;
 }

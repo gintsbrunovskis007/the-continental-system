@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateRoomAmenityDto } from "./dto/create-room-amenity.dto.js";
 import { UpdateRoomAmenityDto } from "./dto/update-room-amenity.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -30,8 +30,22 @@ export class RoomAmenitysService {
     return `This action returns a #${id} roomAmenity`;
   }
 
-  update(id: number, updateRoomAmenityDto: UpdateRoomAmenityDto) {
-    return `This action updates a #${id} roomAmenity`;
+  async update(id: number, updateRoomAmenityDto: UpdateRoomAmenityDto) {
+    const roomAmenity = await this.roomAmenityRepository.findOne({
+      where: { id },
+    });
+
+    if (!roomAmenity) {
+      throw new NotFoundException(`RoomAmenity with ID ${id} not found`);
+    }
+
+    if (updateRoomAmenityDto.name !== undefined) {
+      roomAmenity.name = updateRoomAmenityDto.name;
+    }
+
+    const savedRoomAmenity = this.roomAmenityRepository.save(roomAmenity);
+
+    return savedRoomAmenity;
   }
 
   remove(id: number) {

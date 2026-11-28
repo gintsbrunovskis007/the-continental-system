@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  ParseIntPipe,
 } from "@nestjs/common";
 import { RoomAmenitysService } from "./room-amenitys.service.js";
 import { CreateRoomAmenityDto } from "./dto/create-room-amenity.dto.js";
@@ -37,12 +38,14 @@ export class RoomAmenitysController {
     return this.roomAmenitysService.findOne(+id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updateRoomAmenityDto: UpdateRoomAmenityDto,
   ) {
-    return this.roomAmenitysService.update(+id, updateRoomAmenityDto);
+    return this.roomAmenitysService.update(id, updateRoomAmenityDto);
   }
 
   @Delete(":id")

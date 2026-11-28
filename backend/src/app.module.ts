@@ -9,6 +9,7 @@ import { ConfigModule } from "@nestjs/config";
 import { HotelsModule } from "./hotels/hotels.module.js";
 import { RoomTypesModule } from "./room-types/room-types.module.js";
 import { RoomAmenitysModule } from './room-amenitys/room-amenitys.module.js';
+import { RoomViewsModule } from './room-views/room-views.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -35,6 +36,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     HotelsModule,
     RoomTypesModule,
     RoomAmenitysModule,
+    RoomViewsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

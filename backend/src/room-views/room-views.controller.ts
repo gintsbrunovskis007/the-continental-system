@@ -48,8 +48,10 @@ export class RoomViewsController {
     return this.roomViewsService.update(id, updateRoomViewDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.roomViewsService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.roomViewsService.delete(id);
   }
 }

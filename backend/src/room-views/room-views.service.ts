@@ -46,7 +46,17 @@ export class RoomViewsService {
     return savedRoomView;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} roomView`;
+  async delete(id: number) {
+    const roomView = await this.roomViewRepository.findOne({ where: { id } });
+
+    if (!roomView) {
+      throw new NotFoundException(`RoomView with ID ${id} not found`);
+    }
+
+    await this.roomViewRepository.remove(roomView);
+
+    return {
+      message: `RoomView with ID ${id} successfully deleted`,
+    };
   }
 }

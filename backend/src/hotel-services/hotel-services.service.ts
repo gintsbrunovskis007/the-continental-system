@@ -24,12 +24,20 @@ export class HotelServicesService {
     return savedHotelService;
   }
 
-  findAll() {
-    return `This action returns all hotelServices`;
+  async findAll() {
+    return this.hotelServiceRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} hotelService`;
+  async findOne(id: number) {
+    const hotelService = await this.hotelServiceRepository.findOneBy({
+      id: id,
+    });
+
+    if (!hotelService) {
+      throw new NotFoundException(`HotelService with ID ${id} not found`);
+    }
+
+    return hotelService;
   }
 
   async update(id: number, updateHotelServiceDto: UpdateHotelServiceDto) {

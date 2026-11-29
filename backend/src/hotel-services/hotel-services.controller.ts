@@ -28,14 +28,16 @@ export class HotelServicesController {
     return this.hotelServicesService.create(createHotelServiceDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.hotelServicesService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.hotelServicesService.findOne(+id);
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.hotelServicesService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateHotelServiceDto } from "./dto/create-hotel-service.dto.js";
 import { UpdateHotelServiceDto } from "./dto/update-hotel-service.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -32,8 +32,27 @@ export class HotelServicesService {
     return `This action returns a #${id} hotelService`;
   }
 
-  update(id: number, updateHotelServiceDto: UpdateHotelServiceDto) {
-    return `This action updates a #${id} hotelService`;
+  async update(id: number, updateHotelServiceDto: UpdateHotelServiceDto) {
+    const hotelService = await this.hotelServiceRepository.findOne({
+      where: { id },
+    });
+
+    if (!hotelService) {
+      throw new NotFoundException(`HotelService with ID ${id} not found`);
+    }
+
+    if (updateHotelServiceDto.name !== undefined) {
+      hotelService.name = updateHotelServiceDto.name;
+    }
+
+    if (updateHotelServiceDto.price !== undefined) {
+      hotelService.price = updateHotelServiceDto.price;
+    }
+
+    const savedHotelService =
+      await this.hotelServiceRepository.save(hotelService);
+
+    return savedHotelService;
   }
 
   remove(id: number) {

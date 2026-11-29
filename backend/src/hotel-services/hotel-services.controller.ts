@@ -38,12 +38,14 @@ export class HotelServicesController {
     return this.hotelServicesService.findOne(+id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updateHotelServiceDto: UpdateHotelServiceDto,
   ) {
-    return this.hotelServicesService.update(+id, updateHotelServiceDto);
+    return this.hotelServicesService.update(id, updateHotelServiceDto);
   }
 
   @Delete(":id")

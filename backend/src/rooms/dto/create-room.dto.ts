@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsInt, IsNumber, IsBoolean } from "class-validator";
+import {
+  IsNotEmpty,
+  IsInt,
+  IsNumber,
+  IsBoolean,
+  IsArray,
+} from "class-validator";
 
 export class CreateRoomDto {
   @IsNotEmpty()
@@ -20,4 +26,8 @@ export class CreateRoomDto {
   @IsNotEmpty()
   @IsBoolean()
   isAvailable: boolean;
+
+  @IsArray()
+  @IsInt({ each: true })
+  roomViewIds: number[];
 }

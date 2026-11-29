@@ -10,6 +10,7 @@ import { Hotel } from "../../hotels/entities/hotel.entity.js";
 import { RoomType } from "../../room-types/entities/room-type.entity.js";
 import { RoomView } from "../../room-views/entities/room-view.entity.js";
 import type { Relation } from "typeorm";
+import { JoinTable } from "typeorm";
 
 @Entity("rooms")
 export class Room {
@@ -32,4 +33,12 @@ export class Room {
   @ManyToOne(() => RoomType, (roomType) => roomType.rooms)
   @JoinColumn({ name: "room_type_id" })
   roomType: Relation<RoomType>;
+
+  @ManyToMany(() => RoomView, (roomView) => roomView.rooms)
+  @JoinTable({
+    name: "room_room_view",
+    joinColumn: { name: "room_id" },
+    inverseJoinColumn: { name: "room_view_id" },
+  })
+  roomViews: Relation<RoomView[]>;
 }

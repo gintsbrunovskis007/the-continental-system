@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateRoomDto } from "./dto/create-room.dto.js";
 import { UpdateRoomDto } from "./dto/update-room.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Repository, In } from "typeorm";
 import { Room } from "./entities/room.entity.js";
 import { Hotel } from "../hotels/entities/hotel.entity.js";
 import { RoomType } from "../room-types/entities/room-type.entity.js";
+import { RoomView } from "../room-views/entities/room-view.entity.js";
 
 @Injectable()
 export class RoomsService {
@@ -18,6 +19,9 @@ export class RoomsService {
 
     @InjectRepository(RoomType)
     private readonly roomTypeRepository: Repository<RoomType>,
+
+    @InjectRepository(RoomView)
+    private readonly roomViewRepository: Repository<RoomView>,
   ) {}
 
   async create(createRoomDto: CreateRoomDto) {
@@ -29,6 +33,10 @@ export class RoomsService {
       id: createRoomDto.roomTypeId,
     });
 
+    const roomViews = await this.roomViewRepository.findBy({
+      id: In(createRoomDto.roomViewIds),
+    });
+
     if (!hotel) {
       throw new NotFoundException("Hotel not found");
     }
@@ -37,12 +45,17 @@ export class RoomsService {
       throw new NotFoundException("RoomType not found");
     }
 
+    if (roomViews.length !== createRoomDto.roomViewIds.length) {
+      throw new NotFoundException("One or more RoomViews not found");
+    }
+
     const room = this.roomRepository.create({
       number: createRoomDto.number,
       price_adjustment: createRoomDto.priceAdjustment,
       is_available: createRoomDto.isAvailable,
       hotel,
       roomType,
+      roomViews,
     });
 
     const savedRoom = await this.roomRepository.save(room);
@@ -52,7 +65,7 @@ export class RoomsService {
 
   async findAll() {
     return this.roomRepository.find({
-      relations: { hotel: true, roomType: true },
+      relations: { hotel: true, roomType: true, roomViews: true },
     });
   }
 
@@ -62,6 +75,7 @@ export class RoomsService {
       relations: {
         hotel: true,
         roomType: true,
+        roomViews: true,
       },
     });
 
@@ -73,7 +87,14 @@ export class RoomsService {
   }
 
   async update(id: number, updateRoomDto: UpdateRoomDto) {
-    const room = await this.roomRepository.findOne({ where: { id } });
+    const room = await this.roomRepository.findOne({
+      where: { id },
+      relations: {
+        hotel: true,
+        roomType: true,
+        roomViews: true,
+      },
+    });
 
     if (!room) {
       throw new NotFoundException(`Room with ID ${id} not found`);
@@ -108,6 +129,18 @@ export class RoomsService {
       if (!roomType) throw new NotFoundException("RoomType not found");
 
       room.roomType = roomType;
+    }
+
+    if (updateRoomDto.roomViewIds !== undefined) {
+      const roomViews = await this.roomViewRepository.findBy({
+        id: In(updateRoomDto.roomViewIds),
+      });
+
+      if (roomViews.length !== updateRoomDto.roomViewIds.length) {
+        throw new NotFoundException("One or more RoomViews not found");
+      }
+
+      room.roomViews = roomViews;
     }
 
     const savedRoom = await this.roomRepository.save(room);

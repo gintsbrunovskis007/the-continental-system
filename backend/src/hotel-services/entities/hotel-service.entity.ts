@@ -1,6 +1,6 @@
 import { PrimaryGeneratedColumn, Column, Entity } from "typeorm";
 
-@Entity("hotel-services")
+@Entity("hotel_services")
 export class HotelService {
   @PrimaryGeneratedColumn()
   id: number;

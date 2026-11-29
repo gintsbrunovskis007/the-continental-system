@@ -1,12 +1,28 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { HotelServicesService } from './hotel-services.service.js';
-import { CreateHotelServiceDto } from './dto/create-hotel-service.dto.js';
-import { UpdateHotelServiceDto } from './dto/update-hotel-service.dto.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  ParseIntPipe,
+} from "@nestjs/common";
+import { HotelServicesService } from "./hotel-services.service.js";
+import { CreateHotelServiceDto } from "./dto/create-hotel-service.dto.js";
+import { UpdateHotelServiceDto } from "./dto/update-hotel-service.dto.js";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
+import { RolesGuard } from "../auth/guards/roles.guard.js";
+import { Roles } from "../auth/decorators/roles.decorator.js";
+import { Role } from "../auth/enums/role.enum.js";
 
-@Controller('hotel-services')
+@Controller("hotel-services")
 export class HotelServicesController {
   constructor(private readonly hotelServicesService: HotelServicesService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Post()
   create(@Body() createHotelServiceDto: CreateHotelServiceDto) {
     return this.hotelServicesService.create(createHotelServiceDto);
@@ -17,18 +33,21 @@ export class HotelServicesController {
     return this.hotelServicesService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Get(":id")
+  findOne(@Param("id") id: string) {
     return this.hotelServicesService.findOne(+id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateHotelServiceDto: UpdateHotelServiceDto) {
+  @Patch(":id")
+  update(
+    @Param("id") id: string,
+    @Body() updateHotelServiceDto: UpdateHotelServiceDto,
+  ) {
     return this.hotelServicesService.update(+id, updateHotelServiceDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
+  @Delete(":id")
+  remove(@Param("id") id: string) {
     return this.hotelServicesService.remove(+id);
   }
 }

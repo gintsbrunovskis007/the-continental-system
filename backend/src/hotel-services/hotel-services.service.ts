@@ -1,11 +1,27 @@
-import { Injectable } from '@nestjs/common';
-import { CreateHotelServiceDto } from './dto/create-hotel-service.dto.js';
-import { UpdateHotelServiceDto } from './dto/update-hotel-service.dto.js';
+import { Injectable } from "@nestjs/common";
+import { CreateHotelServiceDto } from "./dto/create-hotel-service.dto.js";
+import { UpdateHotelServiceDto } from "./dto/update-hotel-service.dto.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { HotelService } from "./entities/hotel-service.entity.js";
 
 @Injectable()
 export class HotelServicesService {
-  create(createHotelServiceDto: CreateHotelServiceDto) {
-    return 'This action adds a new hotelService';
+  constructor(
+    @InjectRepository(HotelService)
+    private readonly hotelServiceRepository: Repository<HotelService>,
+  ) {}
+
+  async create(createHotelServiceDto: CreateHotelServiceDto) {
+    const hotelService = this.hotelServiceRepository.create({
+      name: createHotelServiceDto.name,
+      price: createHotelServiceDto.price,
+    });
+
+    const savedHotelService =
+      await this.hotelServiceRepository.save(hotelService);
+
+    return savedHotelService;
   }
 
   findAll() {

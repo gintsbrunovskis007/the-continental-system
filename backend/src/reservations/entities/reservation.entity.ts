@@ -1,4 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from "typeorm";
 import { ReservationStatus } from "../enums/reservation-status.enum.js";
 import { User } from "../../users/entities/user.entity.js";
 import { Room } from "../../rooms/entities/room.entity.js";
@@ -10,24 +16,26 @@ export class Reservation {
   id: number;
 
   @Column()
-  checkIn: Date;
+  check_in: Date;
 
   @Column()
-  checkOut: Date;
+  check_out: Date;
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
-  price: number;
+  total_price: number;
 
   @Column({
     type: "enum",
     enum: ReservationStatus,
     default: ReservationStatus.PENDING,
   })
-  reservationStatus: ReservationStatus;
+  reservation_status: ReservationStatus;
 
   @ManyToOne(() => User, (user) => user.reservations)
+  @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
   @ManyToOne(() => Room, (room) => room.reservations)
+  @JoinColumn({ name: "room_id" })
   room: Relation<Room>;
 }

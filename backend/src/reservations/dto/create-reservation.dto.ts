@@ -7,10 +7,6 @@ export class CreateReservationDto {
   @IsDateString()
   checkOut: string;
 
-  @IsNumber()
-  @Min(0)
-  totalPrice: number;
-
   @IsInt()
   userId: number;
 

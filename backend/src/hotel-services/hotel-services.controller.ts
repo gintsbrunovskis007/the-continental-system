@@ -48,8 +48,10 @@ export class HotelServicesController {
     return this.hotelServicesService.update(id, updateHotelServiceDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.hotelServicesService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.hotelServicesService.delete(id);
   }
 }

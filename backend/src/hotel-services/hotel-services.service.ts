@@ -55,7 +55,19 @@ export class HotelServicesService {
     return savedHotelService;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} hotelService`;
+  async delete(id: number) {
+    const hotelService = await this.hotelServiceRepository.findOne({
+      where: { id },
+    });
+
+    if (!hotelService) {
+      throw new NotFoundException(`HotelService with ID ${id} not found`);
+    }
+
+    await this.hotelServiceRepository.remove(hotelService);
+
+    return {
+      message: `HotelService with ID ${id} successfully deleted`,
+    };
   }
 }

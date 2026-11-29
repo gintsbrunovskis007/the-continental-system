@@ -5,12 +5,12 @@ import {
   ManyToOne,
   ManyToMany,
   JoinColumn,
+  JoinTable,
 } from "typeorm";
 import { Hotel } from "../../hotels/entities/hotel.entity.js";
 import { RoomType } from "../../room-types/entities/room-type.entity.js";
 import { RoomView } from "../../room-views/entities/room-view.entity.js";
 import type { Relation } from "typeorm";
-import { JoinTable } from "typeorm";
 
 @Entity("rooms")
 export class Room {

@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsEnum, IsInt, IsNumber, Min } from "class-validator";
+import {
+  IsNotEmpty,
+  IsEnum,
+  IsInt,
+  IsNumber,
+  Min,
+  IsArray,
+} from "class-validator";
 
 import { RoomTypeName } from "../enums/room-type-name.enum.js";
 
@@ -16,4 +23,8 @@ export class CreateRoomTypeDto {
   @IsNumber()
   @Min(0)
   basePrice: number;
+
+  @IsArray()
+  @IsInt({ each: true })
+  roomAmenityIds: number[];
 }

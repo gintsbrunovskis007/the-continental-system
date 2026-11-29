@@ -50,12 +50,26 @@ export class RoomsService {
     return savedRoom;
   }
 
-  findAll() {
-    return `This action returns all rooms`;
+  async findAll() {
+    return this.roomRepository.find({
+      relations: { hotel: true, roomType: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} room`;
+  async findOne(id: number) {
+    const room = await this.roomRepository.findOne({
+      where: { id },
+      relations: {
+        hotel: true,
+        roomType: true,
+      },
+    });
+
+    if (!room) {
+      throw new NotFoundException(`Room with ID ${id} not found`);
+    }
+
+    return room;
   }
 
   async update(id: number, updateRoomDto: UpdateRoomDto) {

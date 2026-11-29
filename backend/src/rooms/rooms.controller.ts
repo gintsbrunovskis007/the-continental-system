@@ -28,14 +28,16 @@ export class RoomsController {
     return this.roomsService.create(createRoomDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.roomsService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.roomsService.findOne(+id);
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.roomsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

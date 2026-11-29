@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
 import { Role } from "../../auth/enums/role.enum.js";
+import { Reservation } from "../../reservations/entities/reservation.entity.js";
 
 @Entity("users")
 export class User {
@@ -30,4 +31,7 @@ export class User {
 
   @Column({ type: "varchar", length: 100, unique: true })
   phone_number: string;
+
+  @OneToMany(() => Reservation, (reservation) => reservation.user)
+  reservations: Reservation[];
 }

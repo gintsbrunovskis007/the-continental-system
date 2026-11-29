@@ -12,6 +12,7 @@ import { RoomAmenitysModule } from "./room-amenitys/room-amenitys.module.js";
 import { RoomViewsModule } from "./room-views/room-views.module.js";
 import { RoomsModule } from "./rooms/rooms.module.js";
 import { HotelServicesModule } from './hotel-services/hotel-services.module.js';
+import { ReservationsModule } from './reservations/reservations.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -41,6 +42,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     RoomViewsModule,
     RoomsModule,
     HotelServicesModule,
+    ReservationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

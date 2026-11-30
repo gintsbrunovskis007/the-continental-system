@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  ParseIntPipe,
 } from "@nestjs/common";
 import { ReservationsService } from "./reservations.service.js";
 import { CreateReservationDto } from "./dto/create-reservation.dto.js";
@@ -36,16 +37,19 @@ export class ReservationsController {
     return this.reservationsService.findOne(+id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updateReservationDto: UpdateReservationDto,
   ) {
-    return this.reservationsService.update(+id, updateReservationDto);
+    return this.reservationsService.update(id, updateReservationDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.reservationsService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.reservationsService.delete(id);
   }
 }

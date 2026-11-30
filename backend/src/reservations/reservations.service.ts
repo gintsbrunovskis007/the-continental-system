@@ -3,6 +3,7 @@ import {
   ConflictException,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from "@nestjs/common";
 import { CreateReservationDto } from "./dto/create-reservation.dto.js";
 import { UpdateReservationDto } from "./dto/update-reservation.dto.js";
@@ -112,11 +113,124 @@ export class ReservationsService {
     return `This action returns a #${id} reservation`;
   }
 
-  update(id: number, updateReservationDto: UpdateReservationDto) {
-    return `This action updates a #${id} reservation`;
+  async update(id: number, updateReservationDto: UpdateReservationDto) {
+    const reservation = await this.reservationRepository.findOne({
+      where: { id },
+      relations: { user: true, room: true },
+    });
+
+    if (!reservation) {
+      throw new NotFoundException(`Reservation with ID ${id} not found`);
+    }
+
+    if (reservation.reservation_status !== ReservationStatus.PENDING) {
+      throw new ForbiddenException("Only pending reservations can be updated");
+    }
+
+    if (updateReservationDto.userId !== undefined) {
+      const user = await this.userRepository.findOneBy({
+        id: updateReservationDto.userId,
+      });
+
+      if (!user) {
+        throw new NotFoundException("User not found");
+      }
+
+      reservation.user = user;
+    }
+
+    const roomId = updateReservationDto.roomId ?? reservation.room.id;
+
+    const room = await this.roomRepository.findOne({
+      where: { id: roomId },
+      relations: { roomType: true },
+    });
+
+    if (!room) {
+      throw new NotFoundException("Room not found");
+    }
+
+    const roomType = room.roomType;
+
+    if (!roomType) {
+      throw new NotFoundException("Room type not found");
+    }
+
+    const finalCheckIn =
+      updateReservationDto.checkIn !== undefined
+        ? new Date(updateReservationDto.checkIn)
+        : new Date(reservation.check_in);
+
+    const finalCheckOut =
+      updateReservationDto.checkOut !== undefined
+        ? new Date(updateReservationDto.checkOut)
+        : new Date(reservation.check_out);
+
+    if (
+      Number.isNaN(finalCheckIn.getTime()) ||
+      Number.isNaN(finalCheckOut.getTime())
+    ) {
+      throw new BadRequestException("Invalid reservation dates");
+    }
+
+    if (finalCheckOut <= finalCheckIn) {
+      throw new BadRequestException("Check-out must be after check-in");
+    }
+
+    const overlappingReservation = await this.reservationRepository.findOne({
+      where: {
+        room: { id: room.id },
+        id: Not(id),
+        check_in: LessThan(finalCheckOut),
+        check_out: MoreThan(finalCheckIn),
+        reservation_status: Not(ReservationStatus.CANCELLED),
+      },
+    });
+
+    if (overlappingReservation) {
+      throw new ConflictException("Room is already reserved for these dates");
+    }
+
+    const nights = Math.ceil(
+      (finalCheckOut.getTime() - finalCheckIn.getTime()) /
+        (1000 * 60 * 60 * 24),
+    );
+
+    const roomBasePrice = Number(roomType.base_price);
+    const priceAdjustment = Number(room.price_adjustment);
+
+    const calculatedTotalPrice = Number(
+      ((roomBasePrice + priceAdjustment) * nights).toFixed(2),
+    );
+
+    reservation.room = room;
+    reservation.check_in = finalCheckIn;
+    reservation.check_out = finalCheckOut;
+    reservation.total_price = calculatedTotalPrice;
+
+    const savedReservation = await this.reservationRepository.save(reservation);
+
+    const { password, ...userWithoutPassword } = savedReservation.user;
+
+    return {
+      ...savedReservation,
+      user: userWithoutPassword,
+    };
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} reservation`;
+  async delete(id: number) {
+    const reservation = await this.reservationRepository.findOne({
+      where: { id },
+    });
+
+    if (!reservation) {
+      throw new NotFoundException(`Reservations with ID ${id} not found`);
+    }
+
+    await this.reservationRepository.remove(reservation);
+
+    return {
+      message: `Reservation with ID ${id} successfully deleted`,
+    };
   }
 }

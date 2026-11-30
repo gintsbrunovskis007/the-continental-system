@@ -27,14 +27,16 @@ export class ReservationsController {
     return this.reservationsService.create(createReservationDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.reservationsService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.reservationsService.findOne(+id);
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.reservationsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard)

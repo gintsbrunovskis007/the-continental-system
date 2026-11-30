@@ -105,12 +105,18 @@ export class ReservationsService {
     };
   }
 
-  findAll() {
-    return `This action returns all reservations`;
+  async findAll() {
+    return this.reservationRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} reservation`;
+  async findOne(id: number) {
+    const reservation = await this.reservationRepository.findOneBy({ id: id });
+
+    if (!reservation) {
+      throw new NotFoundException(`Reservation with ID ${id} not found`);
+    }
+
+    return reservation;
   }
 
   async update(id: number, updateReservationDto: UpdateReservationDto) {
@@ -224,7 +230,7 @@ export class ReservationsService {
     });
 
     if (!reservation) {
-      throw new NotFoundException(`Reservations with ID ${id} not found`);
+      throw new NotFoundException(`Reservation with ID ${id} not found`);
     }
 
     await this.reservationRepository.remove(reservation);

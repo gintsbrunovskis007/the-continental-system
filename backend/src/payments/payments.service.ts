@@ -77,7 +77,17 @@ export class PaymentsService {
     return savedPayment;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} payment`;
+  async delete(id: number) {
+    const payment = await this.paymentRepository.findOne({ where: { id } });
+
+    if (!payment) {
+      throw new NotFoundException(`Payment with ID ${id} not found`);
+    }
+
+    await this.paymentRepository.remove(payment);
+
+    return {
+      message: `Payment with ID ${id} successfully deleted`,
+    };
   }
 }

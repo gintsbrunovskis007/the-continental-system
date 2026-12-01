@@ -47,8 +47,10 @@ export class PaymentsController {
     return this.paymentsService.update(id, updatePaymentDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.paymentsService.remove(+id);
+  delete(@Param("id", ParseIntPipe) id: number) {
+    return this.paymentsService.delete(id);
   }
 }

@@ -14,6 +14,7 @@ import { User } from "../users/entities/user.entity.js";
 import { Room } from "../rooms/entities/room.entity.js";
 import { RoomType } from "../room-types/entities/room-type.entity.js";
 import { ReservationStatus } from "./enums/reservation-status.enum.js";
+import { HotelService } from "../hotel-services/entities/hotel-service.entity.js";
 
 @Injectable()
 export class ReservationsService {
@@ -29,9 +30,27 @@ export class ReservationsService {
 
     @InjectRepository(RoomType)
     private readonly roomTypeRepository: Repository<RoomType>,
+
+    @InjectRepository(HotelService)
+    private readonly hotelServiceRepository: Repository<HotelService>,
   ) {}
 
   async create(createReservationDto: CreateReservationDto) {
+    const { hotelServiceIds } = createReservationDto;
+
+    const hotelServices = hotelServiceIds?.length
+      ? await this.hotelServiceRepository.findBy({ id: In(hotelServiceIds) })
+      : [];
+
+    if (hotelServices.length !== (hotelServiceIds?.length ?? 0)) {
+      throw new NotFoundException("Hotel service not found");
+    }
+
+    const hotelServicesTotal = hotelServices.reduce(
+      (total, service) => total + Number(service.price),
+      0,
+    );
+
     const user = await this.userRepository.findOneBy({
       id: createReservationDto.userId,
     });
@@ -84,7 +103,9 @@ export class ReservationsService {
     const priceAdjustment = Number(room.price_adjustment);
 
     const calculatedTotalPrice = Number(
-      ((roomBasePrice + priceAdjustment) * nights).toFixed(2),
+      ((roomBasePrice + priceAdjustment) * nights + hotelServicesTotal).toFixed(
+        2,
+      ),
     );
 
     const reservation = this.reservationRepository.create({
@@ -93,6 +114,7 @@ export class ReservationsService {
       total_price: calculatedTotalPrice,
       user,
       room,
+      hotelServices,
     });
 
     const savedReservation = await this.reservationRepository.save(reservation);

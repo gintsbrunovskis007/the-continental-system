@@ -1,4 +1,4 @@
-import { IsInt, Min, IsNumber, IsDateString } from "class-validator";
+import { IsInt, Min, IsNumber, IsDateString, IsArray } from "class-validator";
 
 export class CreateReservationDto {
   @IsDateString()
@@ -12,4 +12,8 @@ export class CreateReservationDto {
 
   @IsInt()
   roomId: number;
+
+  @IsArray()
+  @IsInt({ each: true })
+  hotelServiceIds: number[];
 }

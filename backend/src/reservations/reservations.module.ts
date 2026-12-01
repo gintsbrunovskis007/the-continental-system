@@ -7,10 +7,18 @@ import { User } from "../users/entities/user.entity.js";
 import { Room } from "../rooms/entities/room.entity.js";
 import { RoomType } from "../room-types/entities/room-type.entity.js";
 import { Payment } from "../payments/entities/payment.entity.js";
+import { HotelService } from "../hotel-services/entities/hotel-service.entity.js";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Reservation, User, Room, RoomType, Payment]),
+    TypeOrmModule.forFeature([
+      Reservation,
+      User,
+      Room,
+      RoomType,
+      Payment,
+      HotelService,
+    ]),
   ],
   controllers: [ReservationsController],
   providers: [ReservationsService],

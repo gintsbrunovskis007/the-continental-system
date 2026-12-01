@@ -36,12 +36,18 @@ export class PaymentsService {
     return savedPayment;
   }
 
-  findAll() {
-    return `This action returns all payments`;
+  async findAll() {
+    return this.paymentRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} payment`;
+  async findOne(id: number) {
+    const payment = await this.paymentRepository.findOneBy({ id: id });
+
+    if (!payment) {
+      throw new NotFoundException(`Payment with ID ${id} not found`);
+    }
+
+    return payment;
   }
 
   async update(id: number, updatePaymentDto: UpdatePaymentDto) {

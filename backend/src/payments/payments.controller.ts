@@ -27,14 +27,17 @@ export class PaymentsController {
     return this.paymentsService.create(createPaymentDto);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Get()
   findAll() {
     return this.paymentsService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.paymentsService.findOne(+id);
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.paymentsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

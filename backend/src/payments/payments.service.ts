@@ -44,8 +44,37 @@ export class PaymentsService {
     return `This action returns a #${id} payment`;
   }
 
-  update(id: number, updatePaymentDto: UpdatePaymentDto) {
-    return `This action updates a #${id} payment`;
+  async update(id: number, updatePaymentDto: UpdatePaymentDto) {
+    const payment = await this.paymentRepository.findOne({
+      where: { id },
+      relations: {
+        reservation: true,
+      },
+    });
+
+    if (!payment) {
+      throw new NotFoundException("Payment not found");
+    }
+
+    const reservation = payment.reservation;
+
+    if (!reservation) {
+      throw new NotFoundException(`Reservation not found`);
+    }
+
+    if (updatePaymentDto.paymentMethod !== undefined) {
+      payment.payment_method = updatePaymentDto.paymentMethod;
+    }
+
+    payment.amount = reservation.total_price;
+
+    if (updatePaymentDto.paymentStatus !== undefined) {
+      payment.payment_status = updatePaymentDto.paymentStatus;
+    }
+
+    const savedPayment = await this.paymentRepository.save(payment);
+
+    return savedPayment;
   }
 
   remove(id: number) {

@@ -13,6 +13,7 @@ import { RoomViewsModule } from "./room-views/room-views.module.js";
 import { RoomsModule } from "./rooms/rooms.module.js";
 import { HotelServicesModule } from './hotel-services/hotel-services.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -43,6 +44,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     RoomsModule,
     HotelServicesModule,
     ReservationsModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

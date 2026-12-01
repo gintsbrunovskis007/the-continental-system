@@ -4,11 +4,13 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  OneToOne,
 } from "typeorm";
 import { ReservationStatus } from "../enums/reservation-status.enum.js";
 import { User } from "../../users/entities/user.entity.js";
 import { Room } from "../../rooms/entities/room.entity.js";
 import type { Relation } from "typeorm";
+import { Payment } from "../../payments/entities/payment.entity.js";
 
 @Entity("reservations")
 export class Reservation {
@@ -38,4 +40,7 @@ export class Reservation {
   @ManyToOne(() => Room, (room) => room.reservations)
   @JoinColumn({ name: "room_id" })
   room: Relation<Room>;
+
+  @OneToOne(() => Payment, (payment) => payment.reservation)
+  payment: Relation<Payment[]>;
 }

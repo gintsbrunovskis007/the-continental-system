@@ -23,13 +23,13 @@ export class Payment {
     enum: PaymentStatus,
     default: PaymentStatus.PENDING,
   })
-  paymentStatus: PaymentStatus;
+  payment_status: PaymentStatus;
 
   @Column({
     type: "enum",
     enum: PaymentMethod,
   })
-  paymentMethod: PaymentMethod;
+  payment_method: PaymentMethod;
 
   @OneToOne(() => Reservation, (reservation) => reservation.payment)
   @JoinColumn({ name: "reservation_id" })

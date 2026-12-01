@@ -1,11 +1,39 @@
-import { Injectable } from '@nestjs/common';
-import { CreatePaymentDto } from './dto/create-payment.dto.js';
-import { UpdatePaymentDto } from './dto/update-payment.dto.js';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreatePaymentDto } from "./dto/create-payment.dto.js";
+import { UpdatePaymentDto } from "./dto/update-payment.dto.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Payment } from "./entities/payment.entity.js";
+import { Reservation } from "../reservations/entities/reservation.entity.js";
 
 @Injectable()
 export class PaymentsService {
-  create(createPaymentDto: CreatePaymentDto) {
-    return 'This action adds a new payment';
+  constructor(
+    @InjectRepository(Payment)
+    private readonly paymentRepository: Repository<Payment>,
+
+    @InjectRepository(Reservation)
+    private readonly reservationRepository: Repository<Reservation>,
+  ) {}
+
+  async create(createPaymentDto: CreatePaymentDto) {
+    const reservation = await this.reservationRepository.findOneBy({
+      id: createPaymentDto.reservationId,
+    });
+
+    if (!reservation) {
+      throw new NotFoundException(`Reservation not found`);
+    }
+
+    const payment = this.paymentRepository.create({
+      amount: reservation.total_price,
+      payment_method: createPaymentDto.paymentMethod,
+      reservation,
+    });
+
+    const savedPayment = await this.paymentRepository.save(payment);
+
+    return savedPayment;
   }
 
   findAll() {

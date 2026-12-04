@@ -12,11 +12,13 @@ import {
 export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
+  @Matches(/^[a-zA-ZÀ-ž]+(?:[ '-][a-zA-ZÀ-ž]+)*$/)
   @MaxLength(100)
   firstName: string;
 
   @IsString()
   @IsNotEmpty()
+  @Matches(/^[a-zA-ZÀ-ž]+(?:[ '-][a-zA-ZÀ-ž]+)*$/)
   @MaxLength(100)
   lastName: string;
 

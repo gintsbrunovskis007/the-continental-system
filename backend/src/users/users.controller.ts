@@ -8,18 +8,27 @@ import {
   Get,
   ParseIntPipe,
   UseGuards,
+  ForbiddenException,
+  Req,
 } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
-import { CreateUserDto } from "./dto/create-user.dto.js";
-import { UpdateUserDto } from "./dto/update-user.dto.js";
+import { CreateUserDto } from "./Dto/create-user.dto.js";
+import { UpdateUserDto } from "./Dto/update-user.dto.js";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
 import { Role } from "../auth/enums/role.enum.js";
+import type { AuthRequest } from "../auth/auth-request.interface.js";
 
 @Controller("users")
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get("me")
+  me(@Req() req: AuthRequest) {
+    return this.usersService.findOne(req.user.id);
+  }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -41,8 +50,15 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Patch("me")
+  async update(@Req() req: AuthRequest, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.update(req.user.id, updateUserDto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Patch(":id")
-  async update(
+  updateUser(
     @Param("id", ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
   ) {
@@ -50,6 +66,13 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Delete("me")
+  deleteMe(@Req() req: AuthRequest) {
+    return this.usersService.delete(req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Delete(":id")
   delete(@Param("id", ParseIntPipe) id: number) {
     return this.usersService.delete(id);

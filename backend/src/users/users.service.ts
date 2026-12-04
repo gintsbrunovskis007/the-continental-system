@@ -1,9 +1,13 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Repository, QueryFailedError } from "typeorm";
 import { User } from "./entities/user.entity.js";
-import { CreateUserDto } from "./dto/create-user.dto.js";
-import { UpdateUserDto } from "./dto/update-user.dto.js";
+import { CreateUserDto } from "./Dto/create-user.dto.js";
+import { UpdateUserDto } from "./Dto/update-user.dto.js";
 import * as bcrypt from "bcrypt";
 
 @Injectable()
@@ -50,11 +54,22 @@ export class UsersService {
       phone_number: createUserDto.phoneNumber,
     });
 
-    const savedUser = await this.userRepository.save(user);
+    try {
+      const savedUser = await this.userRepository.save(user);
 
-    const { password, ...result } = savedUser;
+      const { password, ...result } = savedUser;
 
-    return result;
+      return result;
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error as any).driverError?.code === "23505"
+      ) {
+        throw new ConflictException("Email or phone number already exists");
+      }
+
+      throw error;
+    }
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
@@ -84,11 +99,22 @@ export class UsersService {
       user.phone_number = updateUserDto.phoneNumber;
     }
 
-    const savedUser = await this.userRepository.save(user);
+    try {
+      const savedUser = await this.userRepository.save(user);
 
-    const { password, ...result } = savedUser;
+      const { password, ...result } = savedUser;
 
-    return result;
+      return result;
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error as any).driverError?.code === "23505"
+      ) {
+        throw new ConflictException("Email or phone number already exists");
+      }
+
+      throw error;
+    }
   }
 
   async delete(id: number) {

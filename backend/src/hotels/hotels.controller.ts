@@ -29,14 +29,14 @@ export class HotelsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.USER)
   @Get(":id")
   findOne(@Param("id", ParseIntPipe) id: number) {
     return this.hotelsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.USER)
   @Get()
   async findAll() {
     return this.hotelsService.findAll();

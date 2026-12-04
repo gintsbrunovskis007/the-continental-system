@@ -1,5 +1,4 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
-import { Role } from "../../auth/enums/role.enum.js";
 import { Room } from "../../rooms/entities/room.entity.js";
 import type { Relation } from "typeorm";
 

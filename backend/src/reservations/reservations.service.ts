@@ -15,6 +15,9 @@ import { Room } from "../rooms/entities/room.entity.js";
 import { RoomType } from "../room-types/entities/room-type.entity.js";
 import { ReservationStatus } from "./enums/reservation-status.enum.js";
 import { HotelService } from "../hotel-services/entities/hotel-service.entity.js";
+import { Role } from "../auth/enums/role.enum.js";
+
+type Requester = { id: number; role: string };
 
 @Injectable()
 export class ReservationsService {
@@ -35,7 +38,19 @@ export class ReservationsService {
     private readonly hotelServiceRepository: Repository<HotelService>,
   ) {}
 
-  async create(createReservationDto: CreateReservationDto) {
+  async create(
+    createReservationDto: CreateReservationDto,
+    requester: Requester,
+  ) {
+    if (
+      requester.role !== Role.ADMIN &&
+      createReservationDto.userId !== requester.id
+    ) {
+      throw new ForbiddenException(
+        "You can only create reservations for yourself",
+      );
+    }
+
     const { hotelServiceIds } = createReservationDto;
 
     const hotelServices = hotelServiceIds?.length
@@ -127,21 +142,44 @@ export class ReservationsService {
     };
   }
 
-  async findAll() {
-    return this.reservationRepository.find();
+  async findAll(requester: Requester) {
+    if (requester.role === Role.ADMIN) {
+      return this.reservationRepository.find();
+    }
+
+    return this.reservationRepository.find({
+      where: { user: { id: requester.id } },
+    });
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, requester: Requester) {
     const reservation = await this.reservationRepository.findOneBy({ id: id });
 
     if (!reservation) {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
     }
 
+    if (requester.role !== Role.ADMIN) {
+      const owned = await this.reservationRepository.existsBy({
+        id,
+        user: { id: requester.id },
+      });
+
+      if (!owned) {
+        throw new ForbiddenException(
+          "You do not have access to this reservation",
+        );
+      }
+    }
+
     return reservation;
   }
 
-  async update(id: number, updateReservationDto: UpdateReservationDto) {
+  async update(
+    id: number,
+    updateReservationDto: UpdateReservationDto,
+    requester: Requester,
+  ) {
     const reservation = await this.reservationRepository.findOne({
       where: { id },
       relations: { user: true, room: true },
@@ -149,6 +187,15 @@ export class ReservationsService {
 
     if (!reservation) {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
+    }
+
+    if (
+      requester.role !== Role.ADMIN &&
+      reservation.user?.id !== requester.id
+    ) {
+      throw new ForbiddenException(
+        "You do not have access to this reservation",
+      );
     }
 
     if (reservation.reservation_status !== ReservationStatus.PENDING) {

@@ -20,10 +20,10 @@ export class Reservation {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ type: "date" })
   check_in: Date;
 
-  @Column()
+  @Column({ type: "date" })
   check_out: Date;
 
   @Column({ type: "decimal", precision: 10, scale: 2 })

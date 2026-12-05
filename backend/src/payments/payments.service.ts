@@ -1,10 +1,18 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { CreatePaymentDto } from "./dto/create-payment.dto.js";
 import { UpdatePaymentDto } from "./dto/update-payment.dto.js";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { QueryFailedError, Repository } from "typeorm";
 import { Payment } from "./entities/payment.entity.js";
 import { Reservation } from "../reservations/entities/reservation.entity.js";
+import { Role } from "../auth/enums/role.enum.js";
+
+type Requester = { id: number; role: string };
 
 @Injectable()
 export class PaymentsService {
@@ -16,7 +24,10 @@ export class PaymentsService {
     private readonly reservationRepository: Repository<Reservation>,
   ) {}
 
-  async create(createPaymentDto: CreatePaymentDto) {
+  async create(
+    createPaymentDto: CreatePaymentDto,
+    requester: Requester,
+  ) {
     const reservation = await this.reservationRepository.findOneBy({
       id: createPaymentDto.reservationId,
     });
@@ -25,26 +36,63 @@ export class PaymentsService {
       throw new NotFoundException(`Reservation not found`);
     }
 
+    if (requester.role !== Role.ADMIN) {
+      const owned = await this.reservationRepository.existsBy({
+        id: reservation.id,
+        user: { id: requester.id },
+      });
+
+      if (!owned) {
+        throw new ForbiddenException(
+          "You can only pay for your own reservations",
+        );
+      }
+    }
+
     const payment = this.paymentRepository.create({
       amount: reservation.total_price,
       payment_method: createPaymentDto.paymentMethod,
       reservation,
     });
 
-    const savedPayment = await this.paymentRepository.save(payment);
+    try {
+      const savedPayment = await this.paymentRepository.save(payment);
 
-    return savedPayment;
+      return savedPayment;
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error as any).driverError?.code === "23505"
+      ) {
+        throw new ConflictException(
+          "Payment already exists for this reservation",
+        );
+      }
+
+      throw error;
+    }
   }
 
   async findAll() {
     return this.paymentRepository.find();
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, requester: Requester) {
     const payment = await this.paymentRepository.findOneBy({ id: id });
 
     if (!payment) {
       throw new NotFoundException(`Payment with ID ${id} not found`);
+    }
+
+    if (requester.role !== Role.ADMIN) {
+      const owned = await this.paymentRepository.existsBy({
+        id,
+        reservation: { user: { id: requester.id } },
+      });
+
+      if (!owned) {
+        throw new ForbiddenException("You do not have access to this payment");
+      }
     }
 
     return payment;

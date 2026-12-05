@@ -1,15 +1,13 @@
-import { PartialType } from "@nestjs/mapped-types";
-import { CreatePaymentDto } from "./create-payment.dto.js";
+import { IsEnum, ValidateIf } from "class-validator";
 import { PaymentStatus } from "../enums/payment-status.enum.js";
-import { IsEnum, IsNotEmpty } from "class-validator";
 import { PaymentMethod } from "../enums/payment-method.enum.js";
 
 export class UpdatePaymentDto {
+  @ValidateIf((_object, value) => value !== undefined)
   @IsEnum(PaymentMethod)
-  @IsNotEmpty()
-  paymentMethod: PaymentMethod;
+  paymentMethod?: PaymentMethod;
 
+  @ValidateIf((_object, value) => value !== undefined)
   @IsEnum(PaymentStatus)
-  @IsNotEmpty()
   paymentStatus?: PaymentStatus;
 }

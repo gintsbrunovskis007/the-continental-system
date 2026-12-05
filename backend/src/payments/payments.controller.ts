@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Req,
 } from "@nestjs/common";
 import { PaymentsService } from "./payments.service.js";
 import { CreatePaymentDto } from "./dto/create-payment.dto.js";
@@ -16,6 +17,7 @@ import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
 import { RolesGuard } from "../auth/guards/roles.guard.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
 import { Role } from "../auth/enums/role.enum.js";
+import type { AuthRequest } from "../auth/auth-request.interface.js";
 
 @Controller("payments")
 export class PaymentsController {
@@ -23,8 +25,11 @@ export class PaymentsController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createPaymentDto: CreatePaymentDto) {
-    return this.paymentsService.create(createPaymentDto);
+  create(
+    @Req() req: AuthRequest,
+    @Body() createPaymentDto: CreatePaymentDto,
+  ) {
+    return this.paymentsService.create(createPaymentDto, req.user);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -36,8 +41,8 @@ export class PaymentsController {
 
   @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id", ParseIntPipe) id: number) {
-    return this.paymentsService.findOne(id);
+  findOne(@Req() req: AuthRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.paymentsService.findOne(id, req.user);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

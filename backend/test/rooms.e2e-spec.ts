@@ -50,7 +50,7 @@ describe("Rooms (e2e)", () => {
   };
 
   const createHotel = async () => {
-    const digits = String((seed + next()) % 1000000).padStart(6, "0");
+    const digits = String(next() % 1000000).padStart(6, "0");
 
     const response = await server()
       .post("/hotels")
@@ -61,7 +61,7 @@ describe("Rooms (e2e)", () => {
         city: "Riga",
         address: "Brivibas iela 1",
         email: `e2e-room-${seed}-${next()}@example.com`,
-        phoneNumber: `+37126${digits}`,
+        phoneNumber: `+37127${digits}`,
       })
       .expect(201);
 

@@ -4,7 +4,6 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import request from "supertest";
 import { In, Repository } from "typeorm";
 import { AppModule } from "../src/app.module.js";
-import { Role } from "../src/auth/enums/role.enum.js";
 import { Hotel } from "../src/hotels/entities/hotel.entity.js";
 import { Payment } from "../src/payments/entities/payment.entity.js";
 import { PaymentMethod } from "../src/payments/enums/payment-method.enum.js";
@@ -54,7 +53,7 @@ describe("Payments (e2e)", () => {
   };
 
   const createHotel = async () => {
-    const digits = String((seed + next()) % 1000000).padStart(6, "0");
+    const digits = String(next() % 1000000).padStart(6, "0");
 
     const response = await server()
       .post("/hotels")
@@ -65,7 +64,7 @@ describe("Payments (e2e)", () => {
         city: "Riga",
         address: "Brivibas iela 1",
         email: `e2e-payment-${seed}-${next()}@example.com`,
-        phoneNumber: `+37126${digits}`,
+        phoneNumber: `+37129${digits}`,
       })
       .expect(201);
 
@@ -198,9 +197,7 @@ describe("Payments (e2e)", () => {
     );
 
     const secondUserEmail = `e2e-payment-user-${seed}@example.com`;
-    const secondUserPhone = `+3712${Math.floor(
-      1000000 + Math.random() * 9000000,
-    )}`;
+    const secondUserPhone = `+37129${String(next() % 1000000).padStart(6, "0")}`;
     const password = "Password123";
 
     const createdUserResponse = await server()

@@ -36,8 +36,8 @@ export class RoomViewsController {
 
   @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.roomViewsService.findOne(+id);
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.roomViewsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

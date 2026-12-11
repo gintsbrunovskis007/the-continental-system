@@ -1,19 +1,21 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import { getRepositoryToken } from "@nestjs/typeorm";
-import request from "supertest";
-import { In, Repository } from "typeorm";
-import { AppModule } from "../src/app.module.js";
-import { Hotel } from "../src/hotels/entities/hotel.entity.js";
-import { HotelService } from "../src/hotel-services/entities/hotel-service.entity.js";
-import { ReservationStatus } from "../src/reservations/enums/reservation-status.enum.js";
-import { Reservation } from "../src/reservations/entities/reservation.entity.js";
-import { RoomType } from "../src/room-types/entities/room-type.entity.js";
-import { Room } from "../src/rooms/entities/room.entity.js";
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { In, Repository } from 'typeorm';
+import { AppModule } from '../src/app.module.js';
+import { Hotel } from '../src/hotels/entities/hotel.entity.js';
+import { HotelService } from '../src/hotel-services/entities/hotel-service.entity.js';
+import { ReservationStatus } from '../src/reservations/enums/reservation-status.enum.js';
+import { Reservation } from '../src/reservations/entities/reservation.entity.js';
+import { RoomType } from '../src/room-types/entities/room-type.entity.js';
+import { Room } from '../src/rooms/entities/room.entity.js';
 
 type Auth = { Authorization: string; id: number };
 
-describe("Reservations (e2e)", () => {
+const authHeader = (auth: Auth) => ({ Authorization: auth.Authorization });
+
+describe('Reservations (e2e)', () => {
   let app: INestApplication;
   let reservationRepository: Repository<Reservation>;
   let roomRepository: Repository<Room>;
@@ -41,27 +43,27 @@ describe("Reservations (e2e)", () => {
 
   const login = async (email: string, password: string): Promise<Auth> => {
     const response = await server()
-      .post("/auth/login")
+      .post('/auth/login')
       .send({ email, password })
       .expect(200);
 
     return {
-      Authorization: `Bearer ${response.body.access_token}`,
+      Authorization: `Bearer ${response.body.accessToken}`,
       id: Number(response.body.user.id),
     };
   };
 
   const createHotel = async () => {
-    const digits = String(next() % 1000000).padStart(6, "0");
+    const digits = String(next() % 1000000).padStart(6, '0');
 
     const response = await server()
-      .post("/hotels")
-      .set(admin)
+      .post('/hotels')
+      .set(authHeader(admin))
       .send({
         name: `E2E Reservation Hotel ${next()}`,
-        country: "LV",
-        city: "Riga",
-        address: "Brivibas iela 1",
+        country: 'LV',
+        city: 'Riga',
+        address: 'Brivibas iela 1',
         email: `e2e-reservation-${seed}-${next()}@example.com`,
         phoneNumber: `+37128${digits}`,
       })
@@ -74,10 +76,10 @@ describe("Reservations (e2e)", () => {
 
   const createRoomType = async () => {
     const response = await server()
-      .post("/room-types")
-      .set(admin)
+      .post('/room-types')
+      .set(authHeader(admin))
       .send({
-        name: "DOUBLE",
+        name: 'DOUBLE',
         maxOccupancy: 2,
         basePrice: 100,
         roomAmenityIds: [],
@@ -94,14 +96,13 @@ describe("Reservations (e2e)", () => {
     const roomType = await createRoomType();
 
     const response = await server()
-      .post("/rooms")
-      .set(admin)
+      .post('/rooms')
+      .set(authHeader(admin))
       .send({
         hotelId: hotel.id,
         number: next(),
         roomTypeId: roomType.id,
         priceAdjustment: 20,
-        isAvailable: true,
         roomViewIds: [],
       })
       .expect(201);
@@ -113,8 +114,8 @@ describe("Reservations (e2e)", () => {
 
   const createHotelService = async (price = 30) => {
     const response = await server()
-      .post("/hotel-services")
-      .set(admin)
+      .post('/hotel-services')
+      .set(authHeader(admin))
       .send({ name: `e2e-reservation-service-${seed}-${next()}`, price })
       .expect(201);
 
@@ -128,8 +129,8 @@ describe("Reservations (e2e)", () => {
     userId: number,
     overrides: Record<string, unknown> = {},
   ) => ({
-    checkIn: "2031-01-10",
-    checkOut: "2031-01-12",
+    checkIn: '2031-01-10',
+    checkOut: '2031-01-12',
     userId,
     roomId,
     hotelServiceIds: [],
@@ -143,8 +144,8 @@ describe("Reservations (e2e)", () => {
     overrides: Record<string, unknown> = {},
   ) => {
     const response = await server()
-      .post("/reservations")
-      .set(auth)
+      .post('/reservations')
+      .set(authHeader(auth))
       .send(reservationPayload(roomId, userId, overrides))
       .expect(201);
 
@@ -161,7 +162,7 @@ describe("Reservations (e2e)", () => {
       !process.env.TEST_USER_PASSWORD
     ) {
       throw new Error(
-        "Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.",
+        'Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.',
       );
     }
 
@@ -195,17 +196,17 @@ describe("Reservations (e2e)", () => {
     );
 
     const secondUserEmail = `e2e-reservation-user-${seed}@example.com`;
-    const secondUserPhone = `+37128${String(next() % 1000000).padStart(6, "0")}`;
-    const password = "Password123";
+    const secondUserPhone = `+37128${String((seed + next()) % 1000000).padStart(6, '0')}`;
+    const password = 'Password123';
 
     const createdUserResponse = await server()
-      .post("/users")
+      .post('/users')
       .send({
-        firstName: "Second",
-        lastName: "User",
+        firstName: 'Second',
+        lastName: 'User',
         email: secondUserEmail,
         password,
-        dateOfBirth: "1995-05-15",
+        dateOfBirth: '1995-05-15',
         phoneNumber: secondUserPhone,
       })
       .expect(201);
@@ -241,39 +242,39 @@ describe("Reservations (e2e)", () => {
     for (const userId of createdUserIds) {
       await server()
         .delete(`/users/${userId}`)
-        .set(admin)
+        .set(authHeader(admin))
         .expect(200);
     }
 
     await app?.close();
   });
 
-  describe("unauthenticated", () => {
+  describe('unauthenticated', () => {
     it.each([
-      ["post", "/reservations"],
-      ["get", "/reservations"],
-      ["get", "/reservations/1"],
-      ["patch", "/reservations/1"],
-      ["delete", "/reservations/1"],
-    ] as const)("%s %s returns 401", async (method, url) => {
+      ['post', '/reservations'],
+      ['get', '/reservations'],
+      ['get', '/reservations/1'],
+      ['patch', '/reservations/1'],
+      ['delete', '/reservations/1'],
+    ] as const)('%s %s returns 401', async (method, url) => {
       await server()[method](url).expect(401);
     });
 
-    it("rejects a malformed token", async () => {
+    it('rejects a malformed token', async () => {
       await server()
-        .get("/reservations")
-        .set("Authorization", "Bearer not-a-token")
+        .get('/reservations')
+        .set('Authorization', 'Bearer not-a-token')
         .expect(401);
     });
   });
 
-  describe("create", () => {
-    it("creates a reservation for the authenticated user", async () => {
+  describe('create', () => {
+    it('creates a reservation for the authenticated user', async () => {
       const room = await createRoom();
 
       const response = await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(reservationPayload(room.id, user.id))
         .expect(201);
 
@@ -284,18 +285,18 @@ describe("Reservations (e2e)", () => {
         user: expect.objectContaining({ id: user.id }),
         room: expect.objectContaining({ id: room.id }),
       });
-      expect(response.body.user).not.toHaveProperty("password");
-      expect(Number(response.body.total_price)).toBe(240);
+      expect(response.body.user).not.toHaveProperty('password');
+      expect(Number(response.body.totalPrice)).toBe(240);
     });
 
-    it("calculates the total price including hotel services", async () => {
+    it('calculates the total price including hotel services', async () => {
       const room = await createRoom();
       const firstService = await createHotelService(30);
       const secondService = await createHotelService(15);
 
       const response = await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(
           reservationPayload(room.id, user.id, {
             hotelServiceIds: [firstService.id, secondService.id],
@@ -305,7 +306,7 @@ describe("Reservations (e2e)", () => {
 
       createdReservationIds.push(Number(response.body.id));
 
-      expect(Number(response.body.total_price)).toBe(285);
+      expect(Number(response.body.totalPrice)).toBe(330);
       expect(response.body.hotelServices).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: firstService.id }),
@@ -314,12 +315,12 @@ describe("Reservations (e2e)", () => {
       );
     });
 
-    it("allows an admin to create a reservation for another user", async () => {
+    it('allows an admin to create a reservation for another user', async () => {
       const room = await createRoom();
 
       const response = await server()
-        .post("/reservations")
-        .set(admin)
+        .post('/reservations')
+        .set(authHeader(admin))
         .send(reservationPayload(room.id, user.id))
         .expect(201);
 
@@ -328,22 +329,22 @@ describe("Reservations (e2e)", () => {
       expect(response.body.user).toMatchObject({ id: user.id });
     });
 
-    it("forbids a user from creating a reservation for another user", async () => {
+    it('forbids a user from creating a reservation for another user', async () => {
       const room = await createRoom();
 
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(reservationPayload(room.id, secondUser.id))
         .expect(403);
     });
 
-    it("rejects a missing hotel service", async () => {
+    it('rejects a missing hotel service', async () => {
       const room = await createRoom();
 
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(
           reservationPayload(room.id, user.id, {
             hotelServiceIds: [missingId],
@@ -352,69 +353,69 @@ describe("Reservations (e2e)", () => {
         .expect(404);
     });
 
-    it("rejects a missing user", async () => {
+    it('rejects a missing user', async () => {
       const room = await createRoom();
 
       await server()
-        .post("/reservations")
-        .set(admin)
+        .post('/reservations')
+        .set(authHeader(admin))
         .send(reservationPayload(room.id, missingId))
         .expect(404);
     });
 
-    it("rejects a missing room", async () => {
+    it('rejects a missing room', async () => {
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(reservationPayload(missingId, user.id))
         .expect(404);
     });
 
     it.each([
       [
-        "a check-out before the check-in",
-        { checkIn: "2031-01-12", checkOut: "2031-01-10" },
+        'a check-out before the check-in',
+        { checkIn: '2031-01-12', checkOut: '2031-01-10' },
       ],
       [
-        "a check-out equal to the check-in",
-        { checkIn: "2031-01-10", checkOut: "2031-01-10" },
+        'a check-out equal to the check-in',
+        { checkIn: '2031-01-10', checkOut: '2031-01-10' },
       ],
-    ])("rejects %s", async (_label, overrides) => {
+    ])('rejects %s', async (_label, overrides) => {
       const room = await createRoom();
 
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(reservationPayload(room.id, user.id, overrides))
         .expect(400);
     });
 
     it.each([
-      ["an invalid check-in date", { checkIn: "not-a-date" }],
-      ["a non-numeric user id", { userId: "1" }],
-      ["a missing hotel service list", { hotelServiceIds: undefined }],
-      ["unknown fields", { guests: 2 }],
-    ])("rejects %s", async (_label, overrides) => {
+      ['an invalid check-in date', { checkIn: 'not-a-date' }],
+      ['a non-numeric user id', { userId: '1' }],
+      ['a missing hotel service list', { hotelServiceIds: undefined }],
+      ['unknown fields', { guests: 2 }],
+    ])('rejects %s', async (_label, overrides) => {
       const room = await createRoom();
 
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(reservationPayload(room.id, user.id, overrides))
         .expect(400);
     });
 
-    it("allows adjacent reservations for the same room", async () => {
+    it('allows adjacent reservations for the same room', async () => {
       const room = await createRoom();
       await createReservation(room.id, user.id, user);
 
       const response = await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(
           reservationPayload(room.id, user.id, {
-            checkIn: "2031-01-12",
-            checkOut: "2031-01-14",
+            checkIn: '2031-01-12',
+            checkOut: '2031-01-14',
           }),
         )
         .expect(201);
@@ -422,31 +423,31 @@ describe("Reservations (e2e)", () => {
       createdReservationIds.push(Number(response.body.id));
     });
 
-    it("rejects overlapping reservations for the same room", async () => {
+    it('rejects overlapping reservations for the same room', async () => {
       const room = await createRoom();
       await createReservation(room.id, user.id, user);
 
       await server()
-        .post("/reservations")
-        .set(user)
+        .post('/reservations')
+        .set(authHeader(user))
         .send(
           reservationPayload(room.id, user.id, {
-            checkIn: "2031-01-11",
-            checkOut: "2031-01-13",
+            checkIn: '2031-01-11',
+            checkOut: '2031-01-13',
           }),
         )
         .expect(409);
     });
   });
 
-  describe("findAll", () => {
-    it("returns every reservation to an admin", async () => {
+  describe('findAll', () => {
+    it('returns every reservation to an admin', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       const response = await server()
-        .get("/reservations")
-        .set(admin)
+        .get('/reservations')
+        .set(authHeader(admin))
         .expect(200);
 
       expect(response.body).toEqual(
@@ -459,11 +460,7 @@ describe("Reservations (e2e)", () => {
     it("returns only the authenticated user's reservations", async () => {
       const ownRoom = await createRoom();
       const otherRoom = await createRoom();
-      const ownReservation = await createReservation(
-        ownRoom.id,
-        user.id,
-        user,
-      );
+      const ownReservation = await createReservation(ownRoom.id, user.id, user);
       const otherReservation = await createReservation(
         otherRoom.id,
         secondUser.id,
@@ -471,8 +468,8 @@ describe("Reservations (e2e)", () => {
       );
 
       const response = await server()
-        .get("/reservations")
-        .set(user)
+        .get('/reservations')
+        .set(authHeader(user))
         .expect(200);
 
       expect(response.body).toEqual(
@@ -502,8 +499,8 @@ describe("Reservations (e2e)", () => {
       );
 
       const response = await server()
-        .get("/reservations")
-        .set(secondUser)
+        .get('/reservations')
+        .set(authHeader(secondUser))
         .expect(200);
 
       expect(response.body).toEqual(
@@ -519,29 +516,29 @@ describe("Reservations (e2e)", () => {
     });
   });
 
-  describe("findOne", () => {
-    it("returns a reservation to its owner", async () => {
+  describe('findOne', () => {
+    it('returns a reservation to its owner', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       const response = await server()
         .get(`/reservations/${reservation.id}`)
-        .set(user)
+        .set(authHeader(user))
         .expect(200);
 
       expect(response.body).toMatchObject({
         id: reservation.id,
-        reservation_status: ReservationStatus.PENDING,
+        reservationStatus: ReservationStatus.PENDING,
       });
     });
 
-    it("returns any reservation to an admin", async () => {
+    it('returns any reservation to an admin', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       const response = await server()
         .get(`/reservations/${reservation.id}`)
-        .set(admin)
+        .set(authHeader(admin))
         .expect(200);
 
       expect(response.body).toMatchObject({ id: reservation.id });
@@ -553,36 +550,36 @@ describe("Reservations (e2e)", () => {
 
       await server()
         .get(`/reservations/${reservation.id}`)
-        .set(secondUser)
+        .set(authHeader(secondUser))
         .expect(403);
     });
 
-    it("returns 404 for a missing reservation", async () => {
+    it('returns 404 for a missing reservation', async () => {
       await server()
         .get(`/reservations/${missingId}`)
-        .set(user)
+        .set(authHeader(user))
         .expect(404);
     });
 
-    it("returns 400 for a non-numeric id", async () => {
-      await server().get("/reservations/abc").set(user).expect(400);
+    it('returns 400 for a non-numeric id', async () => {
+      await server().get('/reservations/abc').set(authHeader(user)).expect(400);
     });
   });
 
-  describe("update", () => {
-    it("allows the owner to update a pending reservation", async () => {
+  describe('update', () => {
+    it('allows the owner to update a pending reservation', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       const response = await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(user)
-        .send({ checkOut: "2031-01-13" })
+        .set(authHeader(user))
+        .send({ checkOut: '2031-01-13' })
         .expect(200);
 
       expect(response.body).toMatchObject({ id: reservation.id });
-      expect(response.body.user).not.toHaveProperty("password");
-      expect(Number(response.body.total_price)).toBe(360);
+      expect(response.body.user).not.toHaveProperty('password');
+      expect(Number(response.body.totalPrice)).toBe(360);
     });
 
     it("allows an admin to update another user's reservation", async () => {
@@ -591,12 +588,12 @@ describe("Reservations (e2e)", () => {
 
       const response = await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(admin)
-        .send({ checkOut: "2031-01-13" })
+        .set(authHeader(admin))
+        .send({ checkOut: '2031-01-13' })
         .expect(200);
 
       expect(response.body).toMatchObject({ id: reservation.id });
-      expect(Number(response.body.total_price)).toBe(360);
+      expect(Number(response.body.totalPrice)).toBe(360);
     });
 
     it("forbids a user from updating another user's reservation", async () => {
@@ -605,107 +602,107 @@ describe("Reservations (e2e)", () => {
 
       await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(secondUser)
-        .send({ checkOut: "2031-01-13" })
+        .set(authHeader(secondUser))
+        .send({ checkOut: '2031-01-13' })
         .expect(403);
     });
 
-    it("rejects a non-pending reservation", async () => {
+    it('rejects a non-pending reservation', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       await reservationRepository.update(reservation.id, {
-        reservation_status: ReservationStatus.CONFIRMED,
+        reservationStatus: ReservationStatus.CONFIRMED,
       });
 
       await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(user)
-        .send({ checkOut: "2031-01-13" })
+        .set(authHeader(user))
+        .send({ checkOut: '2031-01-13' })
         .expect(403);
     });
 
-    it("rejects overlapping dates on update", async () => {
+    it('rejects overlapping dates on update', async () => {
       const room = await createRoom();
       await createReservation(room.id, user.id, user, {
-        checkIn: "2031-01-10",
-        checkOut: "2031-01-12",
+        checkIn: '2031-01-10',
+        checkOut: '2031-01-12',
       });
       const second = await createReservation(room.id, user.id, user, {
-        checkIn: "2031-01-15",
-        checkOut: "2031-01-17",
+        checkIn: '2031-01-15',
+        checkOut: '2031-01-17',
       });
 
       await server()
         .patch(`/reservations/${second.id}`)
-        .set(user)
-        .send({ checkIn: "2031-01-11", checkOut: "2031-01-13" })
+        .set(authHeader(user))
+        .send({ checkIn: '2031-01-11', checkOut: '2031-01-13' })
         .expect(409);
     });
 
     it.each([
-      ["an invalid date", { checkIn: "not-a-date" }],
-      ["a check-out before the check-in", { checkOut: "2031-01-09" }],
-      ["a null date", { checkIn: null }],
-      ["unknown fields", { guests: 2 }],
-    ])("rejects %s on update", async (_label, overrides) => {
+      ['an invalid date', { checkIn: 'not-a-date' }],
+      ['a check-out before the check-in', { checkOut: '2031-01-09' }],
+      ['a null date', { checkIn: null }],
+      ['unknown fields', { guests: 2 }],
+    ])('rejects %s on update', async (_label, overrides) => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(user)
+        .set(authHeader(user))
         .send(overrides)
         .expect(400);
     });
 
-    it("rejects a missing user on update", async () => {
+    it('rejects a missing user on update', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(admin)
+        .set(authHeader(admin))
         .send({ userId: missingId })
         .expect(404);
     });
 
-    it("rejects a missing room on update", async () => {
+    it('rejects a missing room on update', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       await server()
         .patch(`/reservations/${reservation.id}`)
-        .set(admin)
+        .set(authHeader(admin))
         .send({ roomId: missingId })
         .expect(404);
     });
 
-    it("returns 404 for a missing reservation", async () => {
+    it('returns 404 for a missing reservation', async () => {
       await server()
         .patch(`/reservations/${missingId}`)
-        .set(admin)
-        .send({ checkOut: "2031-01-13" })
+        .set(authHeader(admin))
+        .send({ checkOut: '2031-01-13' })
         .expect(404);
     });
 
-    it("returns 400 for a non-numeric id", async () => {
+    it('returns 400 for a non-numeric id', async () => {
       await server()
-        .patch("/reservations/abc")
-        .set(admin)
-        .send({ checkOut: "2031-01-13" })
+        .patch('/reservations/abc')
+        .set(authHeader(admin))
+        .send({ checkOut: '2031-01-13' })
         .expect(400);
     });
   });
 
-  describe("delete", () => {
-    it("allows an admin to delete a reservation", async () => {
+  describe('delete', () => {
+    it('allows an admin to delete a reservation', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       const response = await server()
         .delete(`/reservations/${reservation.id}`)
-        .set(admin)
+        .set(authHeader(admin))
         .expect(200);
 
       expect(response.body).toEqual({
@@ -714,34 +711,37 @@ describe("Reservations (e2e)", () => {
 
       await server()
         .get(`/reservations/${reservation.id}`)
-        .set(admin)
+        .set(authHeader(admin))
         .expect(404);
     });
 
-    it("forbids a user from deleting a reservation", async () => {
+    it('forbids a user from deleting a reservation', async () => {
       const room = await createRoom();
       const reservation = await createReservation(room.id, user.id, user);
 
       await server()
         .delete(`/reservations/${reservation.id}`)
-        .set(user)
+        .set(authHeader(user))
         .expect(403);
 
       await server()
         .delete(`/reservations/${reservation.id}`)
-        .set(secondUser)
+        .set(authHeader(secondUser))
         .expect(403);
     });
 
-    it("returns 404 for a missing reservation", async () => {
+    it('returns 404 for a missing reservation', async () => {
       await server()
         .delete(`/reservations/${missingId}`)
-        .set(admin)
+        .set(authHeader(admin))
         .expect(404);
     });
 
-    it("returns 400 for a non-numeric id", async () => {
-      await server().delete("/reservations/abc").set(admin).expect(400);
+    it('returns 400 for a non-numeric id', async () => {
+      await server()
+        .delete('/reservations/abc')
+        .set(authHeader(admin))
+        .expect(400);
     });
   });
 });

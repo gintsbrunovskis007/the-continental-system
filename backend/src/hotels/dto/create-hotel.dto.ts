@@ -2,13 +2,10 @@ import {
   IsEmail,
   IsNotEmpty,
   IsString,
-  MinLength,
   MaxLength,
-  Matches,
-  IsDateString,
   IsPhoneNumber,
   IsISO31661Alpha2,
-} from "class-validator";
+} from 'class-validator';
 
 export class CreateHotelDto {
   @IsString()

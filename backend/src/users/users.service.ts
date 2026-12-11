@@ -2,13 +2,13 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
-} from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, QueryFailedError } from "typeorm";
-import { User } from "./entities/user.entity.js";
-import { CreateUserDto } from "./Dto/create-user.dto.js";
-import { UpdateUserDto } from "./Dto/update-user.dto.js";
-import * as bcrypt from "bcrypt";
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, QueryFailedError } from 'typeorm';
+import { User } from './entities/user.entity.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -24,48 +24,33 @@ export class UsersService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    const { password, ...result } = user;
-
-    return result;
+    return user;
   }
 
   async findAll() {
-    return this.userRepository.find({
-      select: {
-        id: true,
-        first_name: true,
-        last_name: true,
-        email: true,
-        date_of_birth: true,
-        phone_number: true,
-      },
-    });
+    return this.userRepository.find();
   }
 
   async create(createUserDto: CreateUserDto) {
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
     const user = this.userRepository.create({
-      first_name: createUserDto.firstName,
-      last_name: createUserDto.lastName,
+      firstName: createUserDto.firstName,
+      lastName: createUserDto.lastName,
       email: createUserDto.email,
       password: hashedPassword,
-      date_of_birth: new Date(createUserDto.dateOfBirth),
-      phone_number: createUserDto.phoneNumber,
+      dateOfBirth: new Date(createUserDto.dateOfBirth),
+      phoneNumber: createUserDto.phoneNumber,
     });
 
     try {
-      const savedUser = await this.userRepository.save(user);
-
-      const { password, ...result } = savedUser;
-
-      return result;
+      return await this.userRepository.save(user);
     } catch (error) {
       if (
         error instanceof QueryFailedError &&
-        (error as any).driverError?.code === "23505"
+        (error as any).driverError?.code === '23505'
       ) {
-        throw new ConflictException("Email or phone number already exists");
+        throw new ConflictException('Email or phone number already exists');
       }
 
       throw error;
@@ -80,11 +65,11 @@ export class UsersService {
     }
 
     if (updateUserDto.firstName !== undefined) {
-      user.first_name = updateUserDto.firstName;
+      user.firstName = updateUserDto.firstName;
     }
 
     if (updateUserDto.lastName !== undefined) {
-      user.last_name = updateUserDto.lastName;
+      user.lastName = updateUserDto.lastName;
     }
 
     if (updateUserDto.email !== undefined) {
@@ -92,25 +77,21 @@ export class UsersService {
     }
 
     if (updateUserDto.dateOfBirth !== undefined) {
-      user.date_of_birth = new Date(updateUserDto.dateOfBirth);
+      user.dateOfBirth = new Date(updateUserDto.dateOfBirth);
     }
 
     if (updateUserDto.phoneNumber !== undefined) {
-      user.phone_number = updateUserDto.phoneNumber;
+      user.phoneNumber = updateUserDto.phoneNumber;
     }
 
     try {
-      const savedUser = await this.userRepository.save(user);
-
-      const { password, ...result } = savedUser;
-
-      return result;
+      return await this.userRepository.save(user);
     } catch (error) {
       if (
         error instanceof QueryFailedError &&
-        (error as any).driverError?.code === "23505"
+        (error as any).driverError?.code === '23505'
       ) {
-        throw new ConflictException("Email or phone number already exists");
+        throw new ConflictException('Email or phone number already exists');
       }
 
       throw error;
@@ -124,10 +105,25 @@ export class UsersService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    await this.userRepository.remove(user);
+    await this.userRepository.softRemove(user);
 
     return {
       message: `User with ID ${id} successfully deleted`,
     };
+  }
+
+  async restore(id: number) {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    await this.userRepository.restore(id);
+
+    return { message: 'User restored successfully' };
   }
 }

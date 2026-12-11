@@ -7,7 +7,7 @@ import {
   Matches,
   IsDateString,
   IsPhoneNumber,
-} from "class-validator";
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsString()

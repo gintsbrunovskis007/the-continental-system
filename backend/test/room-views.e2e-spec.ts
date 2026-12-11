@@ -1,13 +1,13 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import { getRepositoryToken } from "@nestjs/typeorm";
-import request from "supertest";
-import { In, Repository } from "typeorm";
-import { AppModule } from "../src/app.module.js";
-import { Role } from "../src/auth/enums/role.enum.js";
-import { RoomView } from "../src/room-views/entities/room-view.entity.js";
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { In, Repository } from 'typeorm';
+import { AppModule } from '../src/app.module.js';
+import { Role } from '../src/auth/enums/role.enum.js';
+import { RoomView } from '../src/room-views/entities/room-view.entity.js';
 
-describe("Room Views (e2e)", () => {
+describe('Room Views (e2e)', () => {
   let app: INestApplication;
   let roomViewRepository: Repository<RoomView>;
 
@@ -23,9 +23,9 @@ describe("Room Views (e2e)", () => {
 
   const buildName = () => `${seed}-${(counter += 1)}`;
 
-  const login = async (account: "ADMIN" | "USER", role: Role) => {
+  const login = async (account: 'ADMIN' | 'USER', role: Role) => {
     const response = await server()
-      .post("/auth/login")
+      .post('/auth/login')
       .send({
         email: process.env[`TEST_${account}_EMAIL`],
         password: process.env[`TEST_${account}_PASSWORD`],
@@ -34,12 +34,12 @@ describe("Room Views (e2e)", () => {
 
     expect(response.body.user.role).toBe(role);
 
-    return { Authorization: `Bearer ${response.body.access_token}` };
+    return { Authorization: `Bearer ${response.body.accessToken}` };
   };
 
   const createView = async (name = buildName()) => {
     const response = await server()
-      .post("/room-views")
+      .post('/room-views')
       .set(admin)
       .send({ name })
       .expect(201);
@@ -57,7 +57,7 @@ describe("Room Views (e2e)", () => {
       !process.env.TEST_USER_PASSWORD
     ) {
       throw new Error(
-        "Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.",
+        'Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.',
       );
     }
 
@@ -77,8 +77,8 @@ describe("Room Views (e2e)", () => {
 
     roomViewRepository = moduleRef.get(getRepositoryToken(RoomView));
 
-    admin = await login("ADMIN", Role.ADMIN);
-    user = await login("USER", Role.USER);
+    admin = await login('ADMIN', Role.ADMIN);
+    user = await login('USER', Role.USER);
   });
 
   afterAll(async () => {
@@ -89,31 +89,31 @@ describe("Room Views (e2e)", () => {
     await app?.close();
   });
 
-  describe("unauthenticated", () => {
+  describe('unauthenticated', () => {
     it.each([
-      ["post", "/room-views"],
-      ["get", "/room-views"],
-      ["get", "/room-views/1"],
-      ["patch", "/room-views/1"],
-      ["delete", "/room-views/1"],
-    ] as const)("%s %s returns 401", async (method, url) => {
+      ['post', '/room-views'],
+      ['get', '/room-views'],
+      ['get', '/room-views/1'],
+      ['patch', '/room-views/1'],
+      ['delete', '/room-views/1'],
+    ] as const)('%s %s returns 401', async (method, url) => {
       await server()[method](url).expect(401);
     });
 
-    it("rejects a malformed token", async () => {
+    it('rejects a malformed token', async () => {
       await server()
-        .get("/room-views")
-        .set("Authorization", "Bearer not-a-token")
+        .get('/room-views')
+        .set('Authorization', 'Bearer not-a-token')
         .expect(401);
     });
   });
 
-  describe("admin", () => {
-    it("creates a room view", async () => {
+  describe('admin', () => {
+    it('creates a room view', async () => {
       const name = buildName();
 
       const response = await server()
-        .post("/room-views")
+        .post('/room-views')
         .set(admin)
         .send({ name })
         .expect(201);
@@ -126,13 +126,10 @@ describe("Room Views (e2e)", () => {
       });
     });
 
-    it("lists room views", async () => {
+    it('lists room views', async () => {
       const view = await createView();
 
-      const response = await server()
-        .get("/room-views")
-        .set(admin)
-        .expect(200);
+      const response = await server().get('/room-views').set(admin).expect(200);
 
       expect(response.body).toEqual(
         expect.arrayContaining([
@@ -141,7 +138,7 @@ describe("Room Views (e2e)", () => {
       );
     });
 
-    it("gets a room view by id", async () => {
+    it('gets a room view by id', async () => {
       const view = await createView();
 
       const response = await server()
@@ -152,7 +149,7 @@ describe("Room Views (e2e)", () => {
       expect(response.body).toMatchObject(view);
     });
 
-    it("updates a room view", async () => {
+    it('updates a room view', async () => {
       const view = await createView();
       const name = buildName();
 
@@ -165,7 +162,7 @@ describe("Room Views (e2e)", () => {
       expect(response.body).toMatchObject({ id: view.id, name });
     });
 
-    it("deletes a room view", async () => {
+    it('deletes a room view', async () => {
       const view = await createView();
 
       const response = await server()
@@ -180,27 +177,27 @@ describe("Room Views (e2e)", () => {
       await server().get(`/room-views/${view.id}`).set(admin).expect(404);
     });
 
-    it("rejects an empty body on create", async () => {
-      await server().post("/room-views").set(admin).send({}).expect(400);
+    it('rejects an empty body on create', async () => {
+      await server().post('/room-views').set(admin).send({}).expect(400);
     });
 
     it.each([
-      ["an empty name", ""],
-      ["a non-string name", 123],
-      ["a null name", null],
-    ])("rejects %s on create", async (_label, name) => {
-      await server().post("/room-views").set(admin).send({ name }).expect(400);
+      ['an empty name', ''],
+      ['a non-string name', 123],
+      ['a null name', null],
+    ])('rejects %s on create', async (_label, name) => {
+      await server().post('/room-views').set(admin).send({ name }).expect(400);
     });
 
-    it("rejects unknown fields on create", async () => {
+    it('rejects unknown fields on create', async () => {
       await server()
-        .post("/room-views")
+        .post('/room-views')
         .set(admin)
         .send({ name: buildName(), price: 10 })
         .expect(400);
     });
 
-    it("rejects null on update", async () => {
+    it('rejects null on update', async () => {
       const view = await createView();
 
       await server()
@@ -210,38 +207,36 @@ describe("Room Views (e2e)", () => {
         .expect(400);
     });
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 404 for a missing room view",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 404 for a missing room view',
       async (method) => {
-        await server()[method](`/room-views/${missingId}`)
+        await server()
+          [method](`/room-views/${missingId}`)
           .set(admin)
           .expect(404);
       },
     );
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 400 for a non-numeric id",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 400 for a non-numeric id',
       async (method) => {
-        await server()[method]("/room-views/abc").set(admin).expect(400);
+        await server()[method]('/room-views/abc').set(admin).expect(400);
       },
     );
   });
 
-  describe("user", () => {
-    it("lists room views", async () => {
+  describe('user', () => {
+    it('lists room views', async () => {
       const view = await createView();
 
-      const response = await server()
-        .get("/room-views")
-        .set(user)
-        .expect(200);
+      const response = await server().get('/room-views').set(user).expect(200);
 
       expect(response.body).toEqual(
         expect.arrayContaining([expect.objectContaining({ id: view.id })]),
       );
     });
 
-    it("gets a room view by id", async () => {
+    it('gets a room view by id', async () => {
       const view = await createView();
 
       const response = await server()
@@ -252,19 +247,19 @@ describe("Room Views (e2e)", () => {
       expect(response.body).toMatchObject({ id: view.id, name: view.name });
     });
 
-    it("gets 404 for a missing room view", async () => {
+    it('gets 404 for a missing room view', async () => {
       await server().get(`/room-views/${missingId}`).set(user).expect(404);
     });
 
-    it("cannot create a room view", async () => {
+    it('cannot create a room view', async () => {
       await server()
-        .post("/room-views")
+        .post('/room-views')
         .set(user)
         .send({ name: buildName() })
         .expect(403);
     });
 
-    it("cannot update a room view", async () => {
+    it('cannot update a room view', async () => {
       const view = await createView();
 
       await server()
@@ -274,7 +269,7 @@ describe("Room Views (e2e)", () => {
         .expect(403);
     });
 
-    it("cannot delete a room view", async () => {
+    it('cannot delete a room view', async () => {
       const view = await createView();
 
       await server().delete(`/room-views/${view.id}`).set(user).expect(403);

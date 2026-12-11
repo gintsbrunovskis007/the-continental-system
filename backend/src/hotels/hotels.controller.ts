@@ -8,16 +8,16 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
-} from "@nestjs/common";
-import { HotelsService } from "./hotels.service.js";
-import { CreateHotelDto } from "./dto/create-hotel.dto.js";
-import { UpdateHotelDto } from "./dto/update-hotel.dto.js";
-import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
-import { RolesGuard } from "../auth/guards/roles.guard.js";
-import { Roles } from "../auth/decorators/roles.decorator.js";
-import { Role } from "../auth/enums/role.enum.js";
+} from '@nestjs/common';
+import { HotelsService } from './hotels.service.js';
+import { CreateHotelDto } from './dto/create-hotel.dto.js';
+import { UpdateHotelDto } from './dto/update-hotel.dto.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Role } from '../auth/enums/role.enum.js';
 
-@Controller("hotels")
+@Controller('hotels')
 export class HotelsController {
   constructor(private readonly hotelsService: HotelsService) {}
 
@@ -30,8 +30,8 @@ export class HotelsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.USER)
-  @Get(":id")
-  findOne(@Param("id", ParseIntPipe) id: number) {
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.hotelsService.findOne(id);
   }
 
@@ -44,9 +44,9 @@ export class HotelsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @Patch(":id")
+  @Patch(':id')
   update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateHotelDto: UpdateHotelDto,
   ) {
     return this.hotelsService.update(id, updateHotelDto);
@@ -54,8 +54,8 @@ export class HotelsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @Delete(":id")
-  delete(@Param("id", ParseIntPipe) id: number) {
+  @Delete(':id')
+  delete(@Param('id', ParseIntPipe) id: number) {
     return this.hotelsService.delete(id);
   }
 }

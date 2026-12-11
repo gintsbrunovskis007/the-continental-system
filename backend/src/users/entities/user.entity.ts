@@ -1,36 +1,57 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
-import { Role } from "../../auth/enums/role.enum.js";
-import { Reservation } from "../../reservations/entities/reservation.entity.js";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  DeleteDateColumn,
+  Index,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
+import { Role } from '../../auth/enums/role.enum.js';
+import { Reservation } from '../../reservations/entities/reservation.entity.js';
 
-@Entity("users")
+@Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column({
-    type: "enum",
+    type: 'enum',
     enum: Role,
     default: Role.USER,
   })
   role: Role;
 
-  @Column({ type: "varchar", length: 100 })
-  first_name: string;
+  @Column({ name: 'first_name', type: 'varchar', length: 100 })
+  firstName: string;
 
-  @Column({ type: "varchar", length: 100 })
-  last_name: string;
+  @Column({ name: 'last_name', type: 'varchar', length: 100 })
+  lastName: string;
 
-  @Column({ type: "varchar", length: 100, unique: true })
+  @Index('uq_users_email_active', ['email'], {
+    unique: true,
+    where: '"deleted_at" IS NULL',
+  })
+  @Column({ name: 'email' })
   email: string;
 
-  @Column({ type: "varchar", length: 255 })
+  @Exclude()
+  @Column({ name: 'password', type: 'varchar', length: 255 })
   password: string;
 
-  @Column({ type: "date" })
-  date_of_birth: Date;
+  @Column({ name: 'date_of_birth', type: 'date' })
+  dateOfBirth: Date;
 
-  @Column({ type: "varchar", length: 100, unique: true })
-  phone_number: string;
+  @Exclude()
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt: Date | null;
+
+  @Index('uq_users_phone_number_active', ['phoneNumber'], {
+    unique: true,
+    where: '"deleted_at" IS NULL',
+  })
+  @Column({ name: 'phone_number' })
+  phoneNumber: string;
 
   @OneToMany(() => Reservation, (reservation) => reservation.user)
   reservations: Reservation[];

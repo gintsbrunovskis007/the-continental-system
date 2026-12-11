@@ -1,12 +1,12 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { CreateRoomAmenityDto } from "./dto/create-room-amenity.dto.js";
-import { UpdateRoomAmenityDto } from "./dto/update-room-amenity.dto.js";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { RoomAmenity } from "./entities/room-amenity.entity.js";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateRoomAmenityDto } from './dto/create-room-amenity.dto.js';
+import { UpdateRoomAmenityDto } from './dto/update-room-amenity.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { RoomAmenity } from './entities/room-amenity.entity.js';
 
 @Injectable()
-export class RoomAmenitysService {
+export class RoomAmenitiesService {
   constructor(
     @InjectRepository(RoomAmenity)
     private readonly roomAmenityRepository: Repository<RoomAmenity>,

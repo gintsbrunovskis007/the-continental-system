@@ -1,10 +1,10 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { User } from "../users/entities/user.entity.js";
-import { LoginDto } from "./Dto/login.dto.js";
-import * as bcrypt from "bcrypt";
-import { JwtService } from "@nestjs/jwt";
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity.js';
+import { LoginDto } from './dto/login.dto.js';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
@@ -20,7 +20,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException("Invalid email or password");
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -29,7 +29,7 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException("Invalid email or password");
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const payload = {
@@ -40,11 +40,9 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload);
 
-    const { password, ...result } = user;
-
     return {
-      access_token: accessToken,
-      user: result,
+      accessToken,
+      user,
     };
   }
 }

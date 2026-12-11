@@ -2,12 +2,13 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-} from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { CreateHotelDto } from "./dto/create-hotel.dto.js";
-import { UpdateHotelDto } from "./dto/update-hotel.dto.js";
-import { QueryFailedError, Repository } from "typeorm";
-import { Hotel } from "./entities/hotel.entity.js";
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CreateHotelDto } from './dto/create-hotel.dto.js';
+import { UpdateHotelDto } from './dto/update-hotel.dto.js';
+import { QueryFailedError, Repository } from 'typeorm';
+import { Hotel } from './entities/hotel.entity.js';
+import { isForeignKeyViolation } from '../common/database-errors.js';
 
 @Injectable()
 export class HotelsService {
@@ -23,8 +24,8 @@ export class HotelsService {
       if (error instanceof QueryFailedError) {
         const { code } = error.driverError as { code?: string };
 
-        if (code === "23505" || code === "ER_DUP_ENTRY") {
-          throw new ConflictException("Email or phone number already in use");
+        if (code === '23505' || code === 'ER_DUP_ENTRY') {
+          throw new ConflictException('Email or phone number already in use');
         }
       }
 
@@ -39,7 +40,7 @@ export class HotelsService {
       city: createHotelDto.city,
       address: createHotelDto.address,
       email: createHotelDto.email,
-      phone_number: createHotelDto.phoneNumber,
+      phoneNumber: createHotelDto.phoneNumber,
     });
 
     const savedHotel = await this.saveHotel(hotel);
@@ -89,7 +90,7 @@ export class HotelsService {
     }
 
     if (updateHotelDto.phoneNumber !== undefined) {
-      hotel.phone_number = updateHotelDto.phoneNumber;
+      hotel.phoneNumber = updateHotelDto.phoneNumber;
     }
 
     const savedHotel = await this.saveHotel(hotel);
@@ -104,7 +105,17 @@ export class HotelsService {
       throw new NotFoundException(`Hotel with ID ${id} not found`);
     }
 
-    await this.hotelRepository.remove(hotel);
+    try {
+      await this.hotelRepository.remove(hotel);
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw new ConflictException(
+          'Hotel cannot be deleted because it still has rooms',
+        );
+      }
+
+      throw error;
+    }
 
     return {
       message: `Hotel with ID ${id} successfully deleted`,

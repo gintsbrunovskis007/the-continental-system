@@ -4,34 +4,38 @@ import {
   Column,
   OneToOne,
   JoinColumn,
-} from "typeorm";
-import type { Relation } from "typeorm";
-import { Reservation } from "../../reservations/entities/reservation.entity.js";
-import { PaymentStatus } from "../enums/payment-status.enum.js";
-import { PaymentMethod } from "../enums/payment-method.enum.js";
+} from 'typeorm';
+import type { Relation } from 'typeorm';
+import { Reservation } from '../../reservations/entities/reservation.entity.js';
+import { PaymentStatus } from '../enums/payment-status.enum.js';
+import { PaymentMethod } from '../enums/payment-method.enum.js';
 
-@Entity("payments")
+@Entity('payments')
 export class Payment {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: "decimal", precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
   @Column({
-    type: "enum",
+    name: 'payment_status',
+    type: 'enum',
     enum: PaymentStatus,
     default: PaymentStatus.PENDING,
   })
-  payment_status: PaymentStatus;
+  paymentStatus: PaymentStatus;
 
   @Column({
-    type: "enum",
+    name: 'payment_method',
+    type: 'enum',
     enum: PaymentMethod,
   })
-  payment_method: PaymentMethod;
+  paymentMethod: PaymentMethod;
 
-  @OneToOne(() => Reservation, (reservation) => reservation.payment)
-  @JoinColumn({ name: "reservation_id" })
+  @OneToOne(() => Reservation, (reservation) => reservation.payment, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'reservation_id' })
   reservation: Relation<Reservation>;
 }

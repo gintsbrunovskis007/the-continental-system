@@ -1,13 +1,13 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import { getRepositoryToken } from "@nestjs/typeorm";
-import request from "supertest";
-import { In, Repository } from "typeorm";
-import { AppModule } from "../src/app.module.js";
-import { Role } from "../src/auth/enums/role.enum.js";
-import { RoomAmenity } from "../src/room-amenitys/entities/room-amenity.entity.js";
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { In, Repository } from 'typeorm';
+import { AppModule } from '../src/app.module.js';
+import { Role } from '../src/auth/enums/role.enum.js';
+import { RoomAmenity } from '../src/room-amenities/entities/room-amenity.entity.js';
 
-describe("Room Amenities (e2e)", () => {
+describe('Room Amenities (e2e)', () => {
   let app: INestApplication;
   let roomAmenityRepository: Repository<RoomAmenity>;
 
@@ -23,9 +23,9 @@ describe("Room Amenities (e2e)", () => {
 
   const buildName = () => `${seed}-${(counter += 1)}`;
 
-  const login = async (account: "ADMIN" | "USER", role: Role) => {
+  const login = async (account: 'ADMIN' | 'USER', role: Role) => {
     const response = await server()
-      .post("/auth/login")
+      .post('/auth/login')
       .send({
         email: process.env[`TEST_${account}_EMAIL`],
         password: process.env[`TEST_${account}_PASSWORD`],
@@ -34,12 +34,12 @@ describe("Room Amenities (e2e)", () => {
 
     expect(response.body.user.role).toBe(role);
 
-    return { Authorization: `Bearer ${response.body.access_token}` };
+    return { Authorization: `Bearer ${response.body.accessToken}` };
   };
 
   const createAmenity = async (name = buildName()) => {
     const response = await server()
-      .post("/room-amenitys")
+      .post('/room-amenities')
       .set(admin)
       .send({ name })
       .expect(201);
@@ -57,7 +57,7 @@ describe("Room Amenities (e2e)", () => {
       !process.env.TEST_USER_PASSWORD
     ) {
       throw new Error(
-        "Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.",
+        'Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.',
       );
     }
 
@@ -77,8 +77,8 @@ describe("Room Amenities (e2e)", () => {
 
     roomAmenityRepository = moduleRef.get(getRepositoryToken(RoomAmenity));
 
-    admin = await login("ADMIN", Role.ADMIN);
-    user = await login("USER", Role.USER);
+    admin = await login('ADMIN', Role.ADMIN);
+    user = await login('USER', Role.USER);
   });
 
   afterAll(async () => {
@@ -89,31 +89,31 @@ describe("Room Amenities (e2e)", () => {
     await app?.close();
   });
 
-  describe("unauthenticated", () => {
+  describe('unauthenticated', () => {
     it.each([
-      ["post", "/room-amenitys"],
-      ["get", "/room-amenitys"],
-      ["get", "/room-amenitys/1"],
-      ["patch", "/room-amenitys/1"],
-      ["delete", "/room-amenitys/1"],
-    ] as const)("%s %s returns 401", async (method, url) => {
+      ['post', '/room-amenities'],
+      ['get', '/room-amenities'],
+      ['get', '/room-amenities/1'],
+      ['patch', '/room-amenities/1'],
+      ['delete', '/room-amenities/1'],
+    ] as const)('%s %s returns 401', async (method, url) => {
       await server()[method](url).expect(401);
     });
 
-    it("rejects a malformed token", async () => {
+    it('rejects a malformed token', async () => {
       await server()
-        .get("/room-amenitys")
-        .set("Authorization", "Bearer not-a-token")
+        .get('/room-amenities')
+        .set('Authorization', 'Bearer not-a-token')
         .expect(401);
     });
   });
 
-  describe("admin", () => {
-    it("creates a room amenity", async () => {
+  describe('admin', () => {
+    it('creates a room amenity', async () => {
       const name = buildName();
 
       const response = await server()
-        .post("/room-amenitys")
+        .post('/room-amenities')
         .set(admin)
         .send({ name })
         .expect(201);
@@ -126,11 +126,11 @@ describe("Room Amenities (e2e)", () => {
       });
     });
 
-    it("lists room amenities", async () => {
+    it('lists room amenities', async () => {
       const amenity = await createAmenity();
 
       const response = await server()
-        .get("/room-amenitys")
+        .get('/room-amenities')
         .set(admin)
         .expect(200);
 
@@ -141,23 +141,23 @@ describe("Room Amenities (e2e)", () => {
       );
     });
 
-    it("gets a room amenity by id", async () => {
+    it('gets a room amenity by id', async () => {
       const amenity = await createAmenity();
 
       const response = await server()
-        .get(`/room-amenitys/${amenity.id}`)
+        .get(`/room-amenities/${amenity.id}`)
         .set(admin)
         .expect(200);
 
       expect(response.body).toMatchObject(amenity);
     });
 
-    it("updates a room amenity", async () => {
+    it('updates a room amenity', async () => {
       const amenity = await createAmenity();
       const name = buildName();
 
       const response = await server()
-        .patch(`/room-amenitys/${amenity.id}`)
+        .patch(`/room-amenities/${amenity.id}`)
         .set(admin)
         .send({ name })
         .expect(200);
@@ -165,11 +165,11 @@ describe("Room Amenities (e2e)", () => {
       expect(response.body).toMatchObject({ id: amenity.id, name });
     });
 
-    it("deletes a room amenity", async () => {
+    it('deletes a room amenity', async () => {
       const amenity = await createAmenity();
 
       const response = await server()
-        .delete(`/room-amenitys/${amenity.id}`)
+        .delete(`/room-amenities/${amenity.id}`)
         .set(admin)
         .expect(200);
 
@@ -178,68 +178,69 @@ describe("Room Amenities (e2e)", () => {
       });
 
       await server()
-        .get(`/room-amenitys/${amenity.id}`)
+        .get(`/room-amenities/${amenity.id}`)
         .set(admin)
         .expect(404);
     });
 
-    it("rejects an empty body on create", async () => {
-      await server().post("/room-amenitys").set(admin).send({}).expect(400);
+    it('rejects an empty body on create', async () => {
+      await server().post('/room-amenities').set(admin).send({}).expect(400);
     });
 
     it.each([
-      ["an empty name", ""],
-      ["a non-string name", 123],
-      ["a null name", null],
-    ])("rejects %s on create", async (_label, name) => {
+      ['an empty name', ''],
+      ['a non-string name', 123],
+      ['a null name', null],
+    ])('rejects %s on create', async (_label, name) => {
       await server()
-        .post("/room-amenitys")
+        .post('/room-amenities')
         .set(admin)
         .send({ name })
         .expect(400);
     });
 
-    it("rejects unknown fields on create", async () => {
+    it('rejects unknown fields on create', async () => {
       await server()
-        .post("/room-amenitys")
+        .post('/room-amenities')
         .set(admin)
         .send({ name: buildName(), price: 10 })
         .expect(400);
     });
 
-    it("rejects null on update", async () => {
+    it('rejects null on update', async () => {
       const amenity = await createAmenity();
 
       await server()
-        .patch(`/room-amenitys/${amenity.id}`)
+        .patch(`/room-amenities/${amenity.id}`)
         .set(admin)
         .send({ name: null })
         .expect(400);
     });
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 404 for a missing room amenity",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 404 for a missing room amenity',
       async (method) => {
-        await server()[method](`/room-amenitys/${missingId}`)
+        await server()
+          [method](`/room-amenities/${missingId}`)
           .set(admin)
           .expect(404);
       },
     );
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 400 for a non-numeric id",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 400 for a non-numeric id',
       async (method) => {
-        await server()[method]("/room-amenitys/abc").set(admin).expect(400);
+        await server()[method]('/room-amenities/abc').set(admin).expect(400);
       },
     );
   });
 
-  describe("user", () => {
-    it("lists room amenities", async () => {
+  describe('user', () => {
+    it('lists room amenities', async () => {
       const amenity = await createAmenity();
 
       const response = await server()
-        .get("/room-amenitys")
+        .get('/room-amenities')
         .set(user)
         .expect(200);
 
@@ -248,11 +249,11 @@ describe("Room Amenities (e2e)", () => {
       );
     });
 
-    it("gets a room amenity by id", async () => {
+    it('gets a room amenity by id', async () => {
       const amenity = await createAmenity();
 
       const response = await server()
-        .get(`/room-amenitys/${amenity.id}`)
+        .get(`/room-amenities/${amenity.id}`)
         .set(user)
         .expect(200);
 
@@ -262,33 +263,33 @@ describe("Room Amenities (e2e)", () => {
       });
     });
 
-    it("gets 404 for a missing room amenity", async () => {
-      await server().get(`/room-amenitys/${missingId}`).set(user).expect(404);
+    it('gets 404 for a missing room amenity', async () => {
+      await server().get(`/room-amenities/${missingId}`).set(user).expect(404);
     });
 
-    it("cannot create a room amenity", async () => {
+    it('cannot create a room amenity', async () => {
       await server()
-        .post("/room-amenitys")
+        .post('/room-amenities')
         .set(user)
         .send({ name: buildName() })
         .expect(403);
     });
 
-    it("cannot update a room amenity", async () => {
+    it('cannot update a room amenity', async () => {
       const amenity = await createAmenity();
 
       await server()
-        .patch(`/room-amenitys/${amenity.id}`)
+        .patch(`/room-amenities/${amenity.id}`)
         .set(user)
         .send({ name: buildName() })
         .expect(403);
     });
 
-    it("cannot delete a room amenity", async () => {
+    it('cannot delete a room amenity', async () => {
       const amenity = await createAmenity();
 
       await server()
-        .delete(`/room-amenitys/${amenity.id}`)
+        .delete(`/room-amenities/${amenity.id}`)
         .set(user)
         .expect(403);
     });

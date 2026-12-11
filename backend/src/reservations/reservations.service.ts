@@ -4,18 +4,25 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
-} from "@nestjs/common";
-import { CreateReservationDto } from "./dto/create-reservation.dto.js";
-import { UpdateReservationDto } from "./dto/update-reservation.dto.js";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, LessThan, MoreThan, Not, In } from "typeorm";
-import { Reservation } from "./entities/reservation.entity.js";
-import { User } from "../users/entities/user.entity.js";
-import { Room } from "../rooms/entities/room.entity.js";
-import { RoomType } from "../room-types/entities/room-type.entity.js";
-import { ReservationStatus } from "./enums/reservation-status.enum.js";
-import { HotelService } from "../hotel-services/entities/hotel-service.entity.js";
-import { Role } from "../auth/enums/role.enum.js";
+} from '@nestjs/common';
+import { CreateReservationDto } from './dto/create-reservation.dto.js';
+import { UpdateReservationDto } from './dto/update-reservation.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import {
+  FindManyOptions,
+  In,
+  LessThan,
+  MoreThan,
+  Not,
+  Repository,
+} from 'typeorm';
+import { Reservation } from './entities/reservation.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { Room } from '../rooms/entities/room.entity.js';
+import { ReservationStatus } from './enums/reservation-status.enum.js';
+import { HotelService } from '../hotel-services/entities/hotel-service.entity.js';
+import { Role } from '../auth/enums/role.enum.js';
+import { isForeignKeyViolation } from '../common/database-errors.js';
 
 type Requester = { id: number; role: string };
 
@@ -31,9 +38,6 @@ export class ReservationsService {
     @InjectRepository(Room)
     private readonly roomRepository: Repository<Room>,
 
-    @InjectRepository(RoomType)
-    private readonly roomTypeRepository: Repository<RoomType>,
-
     @InjectRepository(HotelService)
     private readonly hotelServiceRepository: Repository<HotelService>,
   ) {}
@@ -47,7 +51,7 @@ export class ReservationsService {
       createReservationDto.userId !== requester.id
     ) {
       throw new ForbiddenException(
-        "You can only create reservations for yourself",
+        'You can only create reservations for yourself',
       );
     }
 
@@ -58,7 +62,7 @@ export class ReservationsService {
       : [];
 
     if (hotelServices.length !== (hotelServiceIds?.length ?? 0)) {
-      throw new NotFoundException("Hotel service not found");
+      throw new NotFoundException('Hotel service not found');
     }
 
     const hotelServicesTotal = hotelServices.reduce(
@@ -76,84 +80,96 @@ export class ReservationsService {
     });
 
     if (!user) {
-      throw new NotFoundException("User not found");
+      throw new NotFoundException('User not found');
     }
 
     if (!room) {
-      throw new NotFoundException("Room not found");
+      throw new NotFoundException('Room not found');
     }
 
     const roomType = room.roomType;
 
     if (!roomType) {
-      throw new NotFoundException("Room type not found");
+      throw new NotFoundException('Room type not found');
     }
 
     const checkIn = new Date(createReservationDto.checkIn);
     const checkOut = new Date(createReservationDto.checkOut);
 
     if (checkOut <= checkIn) {
-      throw new BadRequestException("Check-out must be after check-in");
+      throw new BadRequestException('Check-out must be after check-in');
     }
 
     const overlappingReservation = await this.reservationRepository.findOne({
       where: {
         room: { id: room.id },
-        check_in: LessThan(checkOut),
-        check_out: MoreThan(checkIn),
-        reservation_status: Not(ReservationStatus.CANCELLED),
+        checkIn: LessThan(checkOut),
+        checkOut: MoreThan(checkIn),
+        reservationStatus: Not(ReservationStatus.CANCELLED),
       },
     });
 
     if (overlappingReservation) {
-      throw new ConflictException("Room is already reserved for these dates");
+      throw new ConflictException('Room is already reserved for these dates');
     }
 
     const nights = Math.ceil(
       (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24),
     );
 
-    const roomBasePrice = Number(roomType.base_price);
+    const roomBasePrice = Number(roomType.basePrice);
 
-    const priceAdjustment = Number(room.price_adjustment);
+    const priceAdjustment = Number(room.priceAdjustment);
 
     const calculatedTotalPrice = Number(
-      ((roomBasePrice + priceAdjustment) * nights + hotelServicesTotal).toFixed(
-        2,
-      ),
+      (
+        (roomBasePrice + priceAdjustment) * nights +
+        hotelServicesTotal * nights
+      ).toFixed(2),
     );
 
     const reservation = this.reservationRepository.create({
-      check_in: createReservationDto.checkIn,
-      check_out: createReservationDto.checkOut,
-      total_price: calculatedTotalPrice,
+      checkIn: createReservationDto.checkIn,
+      checkOut: createReservationDto.checkOut,
+      totalPrice: calculatedTotalPrice,
       user,
       room,
       hotelServices,
     });
 
-    const savedReservation = await this.reservationRepository.save(reservation);
+    try {
+      return await this.reservationRepository.save(reservation);
+    } catch (error: any) {
+      if (error.code === '23P01') {
+        throw new ConflictException(
+          'This room is already booked for the selected dates',
+        );
+      }
 
-    const { password, ...userWithoutPassword } = savedReservation.user;
-
-    return {
-      ...savedReservation,
-      user: userWithoutPassword,
-    };
+      throw error;
+    }
   }
 
-  async findAll(requester: Requester) {
-    if (requester.role === Role.ADMIN) {
-      return this.reservationRepository.find();
+  async findAll(requester: Requester, page?: number, limit?: number) {
+    const options: FindManyOptions<Reservation> = {
+      where:
+        requester.role === Role.ADMIN ? {} : { user: { id: requester.id } },
+      relations: { user: true, room: true, hotelServices: true },
+    };
+
+    if (page !== undefined && limit !== undefined) {
+      options.skip = (page - 1) * limit;
+      options.take = limit;
     }
 
-    return this.reservationRepository.find({
-      where: { user: { id: requester.id } },
-    });
+    return this.reservationRepository.find(options);
   }
 
   async findOne(id: number, requester: Requester) {
-    const reservation = await this.reservationRepository.findOneBy({ id: id });
+    const reservation = await this.reservationRepository.findOne({
+      where: { id: id },
+      relations: { user: true, room: true, hotelServices: true, payment: true },
+    });
 
     if (!reservation) {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
@@ -167,7 +183,7 @@ export class ReservationsService {
 
       if (!owned) {
         throw new ForbiddenException(
-          "You do not have access to this reservation",
+          'You do not have access to this reservation',
         );
       }
     }
@@ -182,7 +198,7 @@ export class ReservationsService {
   ) {
     const reservation = await this.reservationRepository.findOne({
       where: { id },
-      relations: { user: true, room: true },
+      relations: { user: true, room: true, hotelServices: true },
     });
 
     if (!reservation) {
@@ -194,12 +210,12 @@ export class ReservationsService {
       reservation.user?.id !== requester.id
     ) {
       throw new ForbiddenException(
-        "You do not have access to this reservation",
+        'You do not have access to this reservation',
       );
     }
 
-    if (reservation.reservation_status !== ReservationStatus.PENDING) {
-      throw new ForbiddenException("Only pending reservations can be updated");
+    if (reservation.reservationStatus !== ReservationStatus.PENDING) {
+      throw new ForbiddenException('Only pending reservations can be updated');
     }
 
     if (updateReservationDto.userId !== undefined) {
@@ -208,7 +224,7 @@ export class ReservationsService {
       });
 
       if (!user) {
-        throw new NotFoundException("User not found");
+        throw new NotFoundException('User not found');
       }
 
       reservation.user = user;
@@ -222,75 +238,91 @@ export class ReservationsService {
     });
 
     if (!room) {
-      throw new NotFoundException("Room not found");
+      throw new NotFoundException('Room not found');
     }
 
     const roomType = room.roomType;
 
     if (!roomType) {
-      throw new NotFoundException("Room type not found");
+      throw new NotFoundException('Room type not found');
     }
 
     const finalCheckIn =
       updateReservationDto.checkIn !== undefined
         ? new Date(updateReservationDto.checkIn)
-        : new Date(reservation.check_in);
+        : new Date(reservation.checkIn);
 
     const finalCheckOut =
       updateReservationDto.checkOut !== undefined
         ? new Date(updateReservationDto.checkOut)
-        : new Date(reservation.check_out);
+        : new Date(reservation.checkOut);
 
     if (
       Number.isNaN(finalCheckIn.getTime()) ||
       Number.isNaN(finalCheckOut.getTime())
     ) {
-      throw new BadRequestException("Invalid reservation dates");
+      throw new BadRequestException('Invalid reservation dates');
     }
 
     if (finalCheckOut <= finalCheckIn) {
-      throw new BadRequestException("Check-out must be after check-in");
+      throw new BadRequestException('Check-out must be after check-in');
     }
 
     const overlappingReservation = await this.reservationRepository.findOne({
       where: {
         room: { id: room.id },
         id: Not(id),
-        check_in: LessThan(finalCheckOut),
-        check_out: MoreThan(finalCheckIn),
-        reservation_status: Not(ReservationStatus.CANCELLED),
+        checkIn: LessThan(finalCheckOut),
+        checkOut: MoreThan(finalCheckIn),
+        reservationStatus: Not(ReservationStatus.CANCELLED),
       },
     });
 
     if (overlappingReservation) {
-      throw new ConflictException("Room is already reserved for these dates");
+      throw new ConflictException('Room is already reserved for these dates');
     }
+
+    const hotelServices =
+      updateReservationDto.hotelServiceIds !== undefined
+        ? await this.hotelServiceRepository.findBy({
+            id: In(updateReservationDto.hotelServiceIds),
+          })
+        : (reservation.hotelServices ?? []);
+
+    if (
+      hotelServices.length !==
+      (updateReservationDto.hotelServiceIds?.length ?? hotelServices.length)
+    ) {
+      throw new NotFoundException('Hotel service not found');
+    }
+
+    const hotelServicesTotal = hotelServices.reduce(
+      (total, service) => total + Number(service.price),
+      0,
+    );
 
     const nights = Math.ceil(
       (finalCheckOut.getTime() - finalCheckIn.getTime()) /
         (1000 * 60 * 60 * 24),
     );
 
-    const roomBasePrice = Number(roomType.base_price);
-    const priceAdjustment = Number(room.price_adjustment);
+    const roomBasePrice = Number(roomType.basePrice);
+    const priceAdjustment = Number(room.priceAdjustment);
 
     const calculatedTotalPrice = Number(
-      ((roomBasePrice + priceAdjustment) * nights).toFixed(2),
+      (
+        (roomBasePrice + priceAdjustment) * nights +
+        hotelServicesTotal * nights
+      ).toFixed(2),
     );
 
     reservation.room = room;
-    reservation.check_in = finalCheckIn;
-    reservation.check_out = finalCheckOut;
-    reservation.total_price = calculatedTotalPrice;
+    reservation.checkIn = finalCheckIn;
+    reservation.checkOut = finalCheckOut;
+    reservation.totalPrice = calculatedTotalPrice;
+    reservation.hotelServices = hotelServices;
 
-    const savedReservation = await this.reservationRepository.save(reservation);
-
-    const { password, ...userWithoutPassword } = savedReservation.user;
-
-    return {
-      ...savedReservation,
-      user: userWithoutPassword,
-    };
+    return this.reservationRepository.save(reservation);
   }
 
   async delete(id: number) {
@@ -302,7 +334,17 @@ export class ReservationsService {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
     }
 
-    await this.reservationRepository.remove(reservation);
+    try {
+      await this.reservationRepository.remove(reservation);
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw new ConflictException(
+          'Reservation cannot be deleted because it has a payment',
+        );
+      }
+
+      throw error;
+    }
 
     return {
       message: `Reservation with ID ${id} successfully deleted`,

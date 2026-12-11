@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { CreateHotelServiceDto } from "./dto/create-hotel-service.dto.js";
-import { UpdateHotelServiceDto } from "./dto/update-hotel-service.dto.js";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { HotelService } from "./entities/hotel-service.entity.js";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateHotelServiceDto } from './dto/create-hotel-service.dto.js';
+import { UpdateHotelServiceDto } from './dto/update-hotel-service.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { HotelService } from './entities/hotel-service.entity.js';
 
 @Injectable()
 export class HotelServicesService {

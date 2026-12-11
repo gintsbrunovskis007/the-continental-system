@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { CreateRoomViewDto } from "./dto/create-room-view.dto.js";
-import { UpdateRoomViewDto } from "./dto/update-room-view.dto.js";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { RoomView } from "./entities/room-view.entity.js";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateRoomViewDto } from './dto/create-room-view.dto.js';
+import { UpdateRoomViewDto } from './dto/update-room-view.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { RoomView } from './entities/room-view.entity.js';
 
 @Injectable()
 export class RoomViewsService {

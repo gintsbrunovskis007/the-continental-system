@@ -1,17 +1,17 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import { getRepositoryToken } from "@nestjs/typeorm";
-import request from "supertest";
-import { In, Repository } from "typeorm";
-import { AppModule } from "../src/app.module.js";
-import { Role } from "../src/auth/enums/role.enum.js";
-import { Hotel } from "../src/hotels/entities/hotel.entity.js";
-import { RoomAmenity } from "../src/room-amenitys/entities/room-amenity.entity.js";
-import { RoomType } from "../src/room-types/entities/room-type.entity.js";
-import { RoomView } from "../src/room-views/entities/room-view.entity.js";
-import { Room } from "../src/rooms/entities/room.entity.js";
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { In, Repository } from 'typeorm';
+import { AppModule } from '../src/app.module.js';
+import { Role } from '../src/auth/enums/role.enum.js';
+import { Hotel } from '../src/hotels/entities/hotel.entity.js';
+import { RoomAmenity } from '../src/room-amenities/entities/room-amenity.entity.js';
+import { RoomType } from '../src/room-types/entities/room-type.entity.js';
+import { RoomView } from '../src/room-views/entities/room-view.entity.js';
+import { Room } from '../src/rooms/entities/room.entity.js';
 
-describe("Rooms (e2e)", () => {
+describe('Rooms (e2e)', () => {
   let app: INestApplication;
   let roomRepository: Repository<Room>;
   let hotelRepository: Repository<Hotel>;
@@ -35,9 +35,9 @@ describe("Rooms (e2e)", () => {
 
   const next = () => (counter += 1);
 
-  const login = async (account: "ADMIN" | "USER", role: Role) => {
+  const login = async (account: 'ADMIN' | 'USER', role: Role) => {
     const response = await server()
-      .post("/auth/login")
+      .post('/auth/login')
       .send({
         email: process.env[`TEST_${account}_EMAIL`],
         password: process.env[`TEST_${account}_PASSWORD`],
@@ -46,20 +46,20 @@ describe("Rooms (e2e)", () => {
 
     expect(response.body.user.role).toBe(role);
 
-    return { Authorization: `Bearer ${response.body.access_token}` };
+    return { Authorization: `Bearer ${response.body.accessToken}` };
   };
 
   const createHotel = async () => {
-    const digits = String(next() % 1000000).padStart(6, "0");
+    const digits = String(next() % 1000000).padStart(6, '0');
 
     const response = await server()
-      .post("/hotels")
+      .post('/hotels')
       .set(admin)
       .send({
         name: `E2E Room Hotel ${next()}`,
-        country: "LV",
-        city: "Riga",
-        address: "Brivibas iela 1",
+        country: 'LV',
+        city: 'Riga',
+        address: 'Brivibas iela 1',
         email: `e2e-room-${seed}-${next()}@example.com`,
         phoneNumber: `+37127${digits}`,
       })
@@ -72,7 +72,7 @@ describe("Rooms (e2e)", () => {
 
   const createAmenity = async () => {
     const response = await server()
-      .post("/room-amenitys")
+      .post('/room-amenities')
       .set(admin)
       .send({ name: `e2e-room-amenity-${seed}-${next()}` })
       .expect(201);
@@ -84,10 +84,10 @@ describe("Rooms (e2e)", () => {
 
   const createRoomType = async (roomAmenityIds: number[] = []) => {
     const response = await server()
-      .post("/room-types")
+      .post('/room-types')
       .set(admin)
       .send({
-        name: "DOUBLE",
+        name: 'DOUBLE',
         maxOccupancy: 2,
         basePrice: 100,
         roomAmenityIds,
@@ -101,7 +101,7 @@ describe("Rooms (e2e)", () => {
 
   const createRoomView = async () => {
     const response = await server()
-      .post("/room-views")
+      .post('/room-views')
       .set(admin)
       .send({ name: `e2e-room-view-${seed}-${next()}` })
       .expect(201);
@@ -137,7 +137,6 @@ describe("Rooms (e2e)", () => {
     number: next(),
     roomTypeId: prerequisites.roomTypeId,
     priceAdjustment: 20,
-    isAvailable: true,
     roomViewIds: prerequisites.roomViewIds,
     ...overrides,
   });
@@ -151,7 +150,7 @@ describe("Rooms (e2e)", () => {
     overrides: Record<string, unknown> = {},
   ) => {
     const response = await server()
-      .post("/rooms")
+      .post('/rooms')
       .set(admin)
       .send(roomPayload(prerequisites, overrides))
       .expect(201);
@@ -169,7 +168,7 @@ describe("Rooms (e2e)", () => {
       !process.env.TEST_USER_PASSWORD
     ) {
       throw new Error(
-        "Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.",
+        'Set TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_USER_EMAIL and TEST_USER_PASSWORD.',
       );
     }
 
@@ -193,8 +192,8 @@ describe("Rooms (e2e)", () => {
     roomViewRepository = moduleRef.get(getRepositoryToken(RoomView));
     roomAmenityRepository = moduleRef.get(getRepositoryToken(RoomAmenity));
 
-    admin = await login("ADMIN", Role.ADMIN);
-    user = await login("USER", Role.USER);
+    admin = await login('ADMIN', Role.ADMIN);
+    user = await login('USER', Role.USER);
   });
 
   afterAll(async () => {
@@ -221,37 +220,36 @@ describe("Rooms (e2e)", () => {
     await app?.close();
   });
 
-  describe("unauthenticated", () => {
+  describe('unauthenticated', () => {
     it.each([
-      ["post", "/rooms"],
-      ["get", "/rooms"],
-      ["get", "/rooms/1"],
-      ["patch", "/rooms/1"],
-      ["delete", "/rooms/1"],
-    ] as const)("%s %s returns 401", async (method, url) => {
+      ['post', '/rooms'],
+      ['get', '/rooms'],
+      ['get', '/rooms/1'],
+      ['patch', '/rooms/1'],
+      ['delete', '/rooms/1'],
+    ] as const)('%s %s returns 401', async (method, url) => {
       await server()[method](url).expect(401);
     });
 
-    it("rejects a malformed token", async () => {
+    it('rejects a malformed token', async () => {
       await server()
-        .get("/rooms")
-        .set("Authorization", "Bearer not-a-token")
+        .get('/rooms')
+        .set('Authorization', 'Bearer not-a-token')
         .expect(401);
     });
   });
 
-  describe("admin", () => {
-    it("creates a room with its relationships", async () => {
+  describe('admin', () => {
+    it('creates a room with its relationships', async () => {
       const prerequisites = await setupPrerequisites();
 
       const response = await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(
           roomPayload(prerequisites, {
             number: 101,
             priceAdjustment: 15.5,
-            isAvailable: false,
           }),
         )
         .expect(201);
@@ -261,11 +259,10 @@ describe("Rooms (e2e)", () => {
       expect(response.body).toMatchObject({
         id: expect.any(Number),
         number: 101,
-        is_available: false,
         hotel: expect.objectContaining({ id: prerequisites.hotelId }),
         roomType: expect.objectContaining({ id: prerequisites.roomTypeId }),
       });
-      expect(Number(response.body.price_adjustment)).toBe(15.5);
+      expect(Number(response.body.priceAdjustment)).toBe(15.5);
       expect(response.body.roomViews).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: prerequisites.roomViewId }),
@@ -273,11 +270,11 @@ describe("Rooms (e2e)", () => {
       );
     });
 
-    it("creates a room without views", async () => {
+    it('creates a room without views', async () => {
       const prerequisites = await setupPrerequisites();
 
       const response = await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(roomPayload(prerequisites, { roomViewIds: [] }))
         .expect(201);
@@ -287,11 +284,11 @@ describe("Rooms (e2e)", () => {
       expect(response.body.roomViews).toEqual([]);
     });
 
-    it("lists rooms with their relationships", async () => {
+    it('lists rooms with their relationships', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
-      const response = await server().get("/rooms").set(admin).expect(200);
+      const response = await server().get('/rooms').set(admin).expect(200);
 
       expect(response.body).toEqual(
         expect.arrayContaining([
@@ -309,7 +306,7 @@ describe("Rooms (e2e)", () => {
       );
     });
 
-    it("gets a room by id", async () => {
+    it('gets a room by id', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -326,25 +323,24 @@ describe("Rooms (e2e)", () => {
       });
     });
 
-    it("updates scalar fields", async () => {
+    it('updates scalar fields', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
       const response = await server()
         .patch(`/rooms/${room.id}`)
         .set(admin)
-        .send({ number: 202, priceAdjustment: 30, isAvailable: false })
+        .send({ number: 202, priceAdjustment: 30 })
         .expect(200);
 
       expect(response.body).toMatchObject({
         id: room.id,
         number: 202,
-        is_available: false,
       });
-      expect(Number(response.body.price_adjustment)).toBe(30);
+      expect(Number(response.body.priceAdjustment)).toBe(30);
     });
 
-    it("updates its relationships", async () => {
+    it('updates its relationships', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -372,7 +368,7 @@ describe("Rooms (e2e)", () => {
       ]);
     });
 
-    it("deletes a room", async () => {
+    it('deletes a room', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -388,69 +384,68 @@ describe("Rooms (e2e)", () => {
       await server().get(`/rooms/${room.id}`).set(admin).expect(404);
     });
 
-    it("rejects an empty body on create", async () => {
-      await server().post("/rooms").set(admin).send({}).expect(400);
+    it('rejects an empty body on create', async () => {
+      await server().post('/rooms').set(admin).send({}).expect(400);
     });
 
     it.each([
-      ["a string hotel id", { hotelId: "1" }],
-      ["a fractional room number", { number: 1.5 }],
-      ["a string room type id", { roomTypeId: "1" }],
-      ["a string price adjustment", { priceAdjustment: "20" }],
-      ["a non-boolean availability", { isAvailable: "true" }],
-      ["a non-array view list", { roomViewIds: "not-an-array" }],
-      ["a fractional view id", { roomViewIds: [1.5] }],
-    ])("rejects %s on create", async (_label, overrides) => {
+      ['a string hotel id', { hotelId: '1' }],
+      ['a fractional room number', { number: 1.5 }],
+      ['a string room type id', { roomTypeId: '1' }],
+      ['a string price adjustment', { priceAdjustment: '20' }],
+      ['a non-array view list', { roomViewIds: 'not-an-array' }],
+      ['a fractional view id', { roomViewIds: [1.5] }],
+    ])('rejects %s on create', async (_label, overrides) => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(roomPayload(prerequisites, overrides))
         .expect(400);
     });
 
-    it("rejects unknown fields on create", async () => {
+    it('rejects unknown fields on create', async () => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
-        .send(roomPayload(prerequisites, { description: "extra" }))
+        .send(roomPayload(prerequisites, { description: 'extra' }))
         .expect(400);
     });
 
-    it("returns 404 when creating with a missing hotel", async () => {
+    it('returns 404 when creating with a missing hotel', async () => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(roomPayload(prerequisites, { hotelId: missingId }))
         .expect(404);
     });
 
-    it("returns 404 when creating with a missing room type", async () => {
+    it('returns 404 when creating with a missing room type', async () => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(roomPayload(prerequisites, { roomTypeId: missingId }))
         .expect(404);
     });
 
-    it("returns 404 when creating with a missing room view", async () => {
+    it('returns 404 when creating with a missing room view', async () => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(admin)
         .send(roomPayload(prerequisites, { roomViewIds: [missingId] }))
         .expect(404);
     });
 
-    it("returns 404 when updating with missing relationships", async () => {
+    it('returns 404 when updating with missing relationships', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -473,7 +468,7 @@ describe("Rooms (e2e)", () => {
         .expect(404);
     });
 
-    it("rejects null on update", async () => {
+    it('rejects null on update', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -484,34 +479,34 @@ describe("Rooms (e2e)", () => {
         .expect(400);
     });
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 404 for a missing room",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 404 for a missing room',
       async (method) => {
         await server()[method](`/rooms/${missingId}`).set(admin).expect(404);
       },
     );
 
-    it.each(["get", "patch", "delete"] as const)(
-      "%s returns 400 for a non-numeric id",
+    it.each(['get', 'patch', 'delete'] as const)(
+      '%s returns 400 for a non-numeric id',
       async (method) => {
-        await server()[method]("/rooms/abc").set(admin).expect(400);
+        await server()[method]('/rooms/abc').set(admin).expect(400);
       },
     );
   });
 
-  describe("user", () => {
-    it("lists rooms", async () => {
+  describe('user', () => {
+    it('lists rooms', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
-      const response = await server().get("/rooms").set(user).expect(200);
+      const response = await server().get('/rooms').set(user).expect(200);
 
       expect(response.body).toEqual(
         expect.arrayContaining([expect.objectContaining({ id: room.id })]),
       );
     });
 
-    it("gets a room by id", async () => {
+    it('gets a room by id', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -523,21 +518,21 @@ describe("Rooms (e2e)", () => {
       expect(response.body).toMatchObject({ id: room.id });
     });
 
-    it("gets 404 for a missing room", async () => {
+    it('gets 404 for a missing room', async () => {
       await server().get(`/rooms/${missingId}`).set(user).expect(404);
     });
 
-    it("cannot create a room", async () => {
+    it('cannot create a room', async () => {
       const prerequisites = await setupPrerequisites();
 
       await server()
-        .post("/rooms")
+        .post('/rooms')
         .set(user)
         .send(roomPayload(prerequisites))
         .expect(403);
     });
 
-    it("cannot update a room", async () => {
+    it('cannot update a room', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 
@@ -548,7 +543,7 @@ describe("Rooms (e2e)", () => {
         .expect(403);
     });
 
-    it("cannot delete a room", async () => {
+    it('cannot delete a room', async () => {
       const prerequisites = await setupPrerequisites();
       const room = await createRoom(prerequisites);
 

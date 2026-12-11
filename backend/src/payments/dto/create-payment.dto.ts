@@ -1,6 +1,5 @@
-import { IsNumber, Min, IsEnum, IsNotEmpty, IsInt } from "class-validator";
-import { PaymentStatus } from "../enums/payment-status.enum.js";
-import { PaymentMethod } from "../enums/payment-method.enum.js";
+import { IsEnum, IsNotEmpty, IsInt } from 'class-validator';
+import { PaymentMethod } from '../enums/payment-method.enum.js';
 
 export class CreatePaymentDto {
   @IsEnum(PaymentMethod)

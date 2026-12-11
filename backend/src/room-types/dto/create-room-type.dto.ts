@@ -5,9 +5,9 @@ import {
   IsNumber,
   Min,
   IsArray,
-} from "class-validator";
+} from 'class-validator';
 
-import { RoomTypeName } from "../enums/room-type-name.enum.js";
+import { RoomTypeName } from '../enums/room-type-name.enum.js';
 
 export class CreateRoomTypeDto {
   @IsNotEmpty()

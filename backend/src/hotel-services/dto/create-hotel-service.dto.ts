@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsNumber, Min } from "class-validator";
+import { IsNotEmpty, IsString, IsNumber, Min } from 'class-validator';
 
 export class CreateHotelServiceDto {
   @IsString()

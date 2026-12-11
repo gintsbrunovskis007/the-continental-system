@@ -4,13 +4,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { faker } from "@faker-js/faker";
 
 export default function SignUp() {
+  const router = useRouter();
+
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    (async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const res = await fetch("http://localhost:4000/api/users/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.ok) router.replace("/");
+    })();
+  }, [router]);
 
   function fillTestData() {
     const form = document.querySelector("form");
@@ -66,7 +83,7 @@ export default function SignUp() {
         return;
       }
 
-      router.push("/");
+      router.push("/log-in");
     } catch {
       setError("Could not connect to the server.");
     } finally {

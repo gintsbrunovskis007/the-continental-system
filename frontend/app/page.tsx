@@ -9,6 +9,7 @@ export default function Home() {
   const router = useRouter();
 
   const [user, setUser] = useState<any>(null);
+  const [hotels, setHotels] = useState<any[]>([]);
 
   useEffect(() => {
     async function getUser() {
@@ -26,7 +27,24 @@ export default function Home() {
       }
     }
 
+    async function getHotels() {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:4000/api/hotels", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setHotels(data);
+        console.log(data);
+      }
+    }
+
     getUser();
+    getHotels();
   }, []);
 
   function handleLogOut() {
@@ -56,7 +74,15 @@ export default function Home() {
         <div>
           <div className="text-white font-bold text-5xl">
             {user ? (
-              <h1>Welcome, {user?.firstName || "XXX"}!</h1>
+              <>
+                <h1>Welcome, {user?.firstName || "XXX"}!</h1>
+
+                {hotels.map((hotel) => (
+                  <Button key={hotel.id}>
+                    <Link href={`/hotels/${hotel.id}`}>{hotel.name}</Link>
+                  </Button>
+                ))}
+              </>
             ) : (
               <h1>The Continental</h1>
             )}

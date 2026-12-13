@@ -22,6 +22,7 @@ function HotelContent() {
   const [checkInDate, setCheckInDate] = useState("");
   const [checkOutDate, setCheckOutDate] = useState("");
   const [isReserving, setIsReserving] = useState(false);
+  const [reservations, setReservations] = useState<any[]>([]);
 
   function handleShowReservation() {
     setShowReservation((prev) => !prev);
@@ -32,25 +33,32 @@ function HotelContent() {
       const token = localStorage.getItem("token");
 
       try {
-        const [userRes, hotelRes, roomTypesRes] = await Promise.all([
-          fetch("http://localhost:4000/api/users/me", {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+        const [userRes, hotelRes, roomTypesRes, reservationsRes] =
+          await Promise.all([
+            fetch("http://localhost:4000/api/users/me", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
 
-          fetch(`http://localhost:4000/api/hotels/${id}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+            fetch(`http://localhost:4000/api/hotels/${id}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
 
-          fetch("http://localhost:4000/api/room-types", {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
-        ]);
+            fetch("http://localhost:4000/api/room-types", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+
+            fetch("http://localhost:4000/api/reservations", {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }),
+          ]);
 
         if (userRes.status === 401) {
           router.push("/");
@@ -66,15 +74,19 @@ function HotelContent() {
           throw new Error("Failed to fetch data");
         }
 
-        const [userData, hotelData, roomTypesData] = await Promise.all([
-          userRes.json(),
-          hotelRes.json(),
-          roomTypesRes.json(),
-        ]);
+        const [userData, hotelData, roomTypesData, reservationsData] =
+          await Promise.all([
+            userRes.json(),
+            hotelRes.json(),
+            roomTypesRes.json(),
+            reservationsRes.json(),
+          ]);
 
         setUser(userData);
         setHotel(hotelData);
         setRoomTypes(roomTypesData);
+        setReservations(reservationsData);
+        console.log(reservationsData);
       } catch (error) {
         console.error(error);
       }
@@ -315,6 +327,21 @@ function HotelContent() {
         ) : (
           <Button onClick={handleShowReservation}>New Reservation</Button>
         )}
+
+        <div className="bg-white m-3 p-3">
+          <ul>
+            {reservations.length > 0 ? (
+              reservations.map((reservation) => (
+                <li key={reservation.id}>
+                  {reservation.checkIn} - {reservation.checkOut} |
+                  {reservation.totalPrice} | {reservation.reservationStatus}
+                </li>
+              ))
+            ) : (
+              <p>No available reservations!</p>
+            )}
+          </ul>
+        </div>
       </div>
     </>
   );
